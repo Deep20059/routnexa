@@ -505,7 +505,13 @@
           <div id="sellerOrdersView" class="portal-view portal-hidden"><div class="portal-toolbar"><h3>My Orders</h3><button class="btn btn-secondary" onclick="loadSellerOrders()" type="button">Refresh</button></div><div id="sellerOrdersTable" class="portal-note">Loading orders...</div></div>
           <div id="sellerProfileView" class="portal-view portal-hidden"><h3>Seller Profile</h3><div class="portal-field"><label>Account email</label><input id="sellerProfileEmail" disabled></div><div class="portal-field"><label>Full name</label><input id="sellerProfileName"></div><button class="btn" type="button" onclick="saveSellerProfile()">Save Profile</button><div id="sellerProfileAlert"></div></div>
           <div id="riderView" class="portal-view portal-hidden"><div class="portal-toolbar"><h3>My Assigned Deliveries</h3><button class="btn btn-secondary" type="button" onclick="loadRiderOrders()">Refresh</button></div><p class="portal-note">Only shipments assigned to your rider account appear here.</p><div id="riderOrdersTable" class="portal-note">Loading assigned deliveries...</div></div>
-          <div id="adminView" class="portal-view portal-hidden"><div class="portal-toolbar"><h3>Operations Control Center</h3><button class="btn btn-secondary" type="button" onclick="loadAdminOrders()">Refresh</button></div><div class="portal-stat-grid"><div class="portal-stat">All shipments<strong id="adminTotal">0</strong></div><div class="portal-stat">Booked / active<strong id="adminActive">0</strong></div><div class="portal-stat">Delivered<strong id="adminDelivered">0</strong></div></div><p class="portal-note">Update status or assign a rider using that rider's Supabase Auth User ID. Role access is enforced by database policies, not by this page alone.</p><div id="adminOrdersTable" class="portal-note">Loading operations data...</div></div>
+          <div id="adminView" class="portal-view portal-hidden">
+            <div class="portal-toolbar"><h3>Operations Control Center</h3><button class="btn btn-secondary" type="button" onclick="refreshAdminPanel()">Refresh All</button></div>
+            <div class="portal-stat-grid"><div class="portal-stat">All shipments<strong id="adminTotal">0</strong></div><div class="portal-stat">Booked / active<strong id="adminActive">0</strong></div><div class="portal-stat">Delivered<strong id="adminDelivered">0</strong></div></div>
+            <div class="portal-card" style="margin-top:18px"><div class="portal-toolbar"><h3>Rider Applications</h3><button class="btn btn-secondary" type="button" onclick="loadRiderApplications()">Refresh</button></div><p class="portal-note">New rider sign-ups appear here. Approve only after checking the applicant details. Email confirmation is still required before the rider can sign in.</p><div id="adminRiderApplications" class="portal-note">Loading rider applications...</div></div>
+            <div class="portal-card"><div class="portal-toolbar"><h3>Approved Riders</h3><button class="btn btn-secondary" type="button" onclick="loadApprovedRiders()">Refresh</button></div><div id="adminApprovedRiders" class="portal-note">Loading approved riders...</div></div>
+            <div class="portal-card"><h3>All Shipments & Rider Assignment</h3><p class="portal-note">Assign an approved rider and update the shipment status. Changes are saved to Supabase.</p><div id="adminOrdersTable" class="portal-note">Loading operations data...</div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -766,7 +772,7 @@
       ['sellerTabs','sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView','riderView','adminView'].forEach(id=>$(id).classList.add('portal-hidden'));
       if(role==='seller') { $('sellerTabs').classList.remove('portal-hidden'); $('sellerOverview').classList.remove('portal-hidden'); $('sellerProfileEmail').value=user.email||''; $('sellerProfileName').value=user.user_metadata?.full_name||''; loadSellerOrders(); }
       if(role==='rider') { $('riderView').classList.remove('portal-hidden'); loadRiderOrders(); }
-      if(role==='admin') { $('adminView').classList.remove('portal-hidden'); loadAdminOrders(); }
+      if(role==='admin') { $('adminView').classList.remove('portal-hidden'); refreshAdminPanel(); }
     }
     async function acceptPortalSession(user) {
       const assignedRole=String(user.app_metadata?.role||'seller').toLowerCase();
@@ -812,6 +818,33 @@
     async function saveSellerProfile(){const {error}=await supa.auth.updateUser({data:{full_name:$('sellerProfileName').value.trim()}});portalMsg('sellerProfileAlert',error?error.message:'Profile updated successfully.',!!error);}
     async function loadRiderOrders(){if(!portalUser)return;const el=$('riderOrdersTable');el.textContent='Loading assigned deliveries...';const {data,error}=await supa.from('shipments').select('*').eq('rider_id',portalUser.id).order('created_at',{ascending:false});if(error){el.textContent='Could not load assigned deliveries: '+error.message;return;}if(!data?.length){el.textContent='No deliveries assigned to your account yet.';return;}el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Address</th><th>Status</th><th>Update</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+escapeHTML(o.awb_number||'—')+'</td><td>'+escapeHTML(o.receiver_name||'—')+'</td><td>'+escapeHTML(o.delivery_address||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td><div class="portal-actions"><select id="rider-status-'+escapeHTML(o.id)+'"><option value="booked">Booked</option><option value="picked_up">Picked Up</option><option value="in_transit">In Transit</option><option value="delivered">Delivered</option></select><button class="btn" onclick="riderUpdateStatus(\''+String(o.id).replace(/'/g,'')+'\')">Save</button></div></td></tr>').join('')+'</tbody></table></div>';data.forEach(o=>{const sel=$('rider-status-'+o.id);if(sel)sel.value=o.status||'booked';});}
     async function riderUpdateStatus(id){const status=$('rider-status-'+id).value;const {error}=await supa.rpc('rider_update_shipment_status',{p_shipment_id:id,p_new_status:status});if(error){alert('Status update failed: '+error.message);return;}loadRiderOrders();}
+    async function refreshAdminPanel(){await Promise.all([loadRiderApplications(),loadApprovedRiders(),loadAdminOrders()]);}
+    async function loadRiderApplications(){
+      if(!portalUser)return;
+      const el=$('adminRiderApplications');el.textContent='Loading rider applications...';
+      const {data,error}=await supa.rpc('routnexa_list_rider_applications');
+      if(error){el.textContent='Could not load applications: '+error.message+'. Run the ROUTNEXA admin rider approval SQL file.';return;}
+      const rows=data||[];
+      if(!rows.length){el.textContent='No pending rider applications right now.';return;}
+      el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email verified</th><th>Applied</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHTML(r.full_name||'—')+'</td><td>'+escapeHTML(r.email||'—')+'</td><td>'+escapeHTML(r.phone||'—')+'</td><td>'+((r.email_confirmed)?'Yes':'Not yet')+'</td><td>'+escapeHTML(formatDate(r.created_at))+'</td><td><div class="portal-actions"><button class="btn" type="button" onclick="adminReviewRider(\''+String(r.id).replace(/'/g,'')+'\',\'approve\')">Approve</button><button class="btn btn-secondary" type="button" onclick="adminReviewRider(\''+String(r.id).replace(/'/g,'')+'\',\'reject\')">Reject</button></div></td></tr>').join('')+'</tbody></table></div>';
+    }
+    async function adminReviewRider(id,decision){
+      const label=decision==='approve'?'approve':'reject';
+      if(!confirm('Are you sure you want to '+label+' this rider application?'))return;
+      const {error}=await supa.rpc('routnexa_review_rider_application',{p_user_id:id,p_decision:decision});
+      if(error){alert('Could not '+label+' application: '+error.message);return;}
+      alert('Rider application '+(decision==='approve'?'approved.':'rejected.'));
+      await Promise.all([loadRiderApplications(),loadApprovedRiders(),loadAdminOrders()]);
+    }
+    async function loadApprovedRiders(){
+      if(!portalUser)return;
+      const el=$('adminApprovedRiders');el.textContent='Loading approved riders...';
+      const {data,error}=await supa.rpc('routnexa_list_riders');
+      if(error){el.textContent='Could not load approved riders: '+error.message;return;}
+      const rows=data||[];
+      if(!rows.length){el.textContent='No approved riders yet.';return;}
+      el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Rider email</th><th>Rider ID</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHTML(r.email||'—')+'</td><td>'+escapeHTML(r.id)+'</td></tr>').join('')+'</tbody></table></div>';
+    }
     let adminRiderDirectory=[];
     async function loadAdminOrders(){
       if(!portalUser)return;
@@ -859,6 +892,10 @@
     window.riderUpdateStatus = riderUpdateStatus;
     window.adminAssignRider = adminAssignRider;
     window.adminSaveShipmentStatus = adminSaveShipmentStatus;
+    window.loadRiderApplications = loadRiderApplications;
+    window.loadApprovedRiders = loadApprovedRiders;
+    window.adminReviewRider = adminReviewRider;
+    window.refreshAdminPanel = refreshAdminPanel;
     window.saveSellerProfile = saveSellerProfile;
     document.querySelectorAll('[data-role-choice]').forEach(button => {
       button.addEventListener('click', () => {
