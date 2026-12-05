@@ -47,7 +47,7 @@ footer{padding:34px 0;border-top:1px solid var(--line);background:#061126}.foot{
 </section>
 <section class="tracking" id="tracking">
  <div class="wrap"><div class="section-head"><div class="eyebrow">Shipment updates</div><h2>Track Your Parcel</h2><p>Enter your shipment reference to check its delivery progress.</p></div>
-  <div class="trackbox"><form class="trackform" id="trackForm"><input id="trackingId" required placeholder="Enter tracking / shipment ID" aria-label="Tracking ID"><button class="btn" type="submit">Track Now</button></form><div class="statusmsg" id="trackMsg" role="status"></div><p class="notice">Tracking lookup will become active once the ROUTNEXA shipment system is connected. This website currently provides the front-end interface only.</p></div>
+  <div class="trackbox"><form class="trackform" id="trackForm"><input id="trackingId" required placeholder="Enter tracking / shipment ID" aria-label="Tracking ID"><button class="btn" type="submit">Track Now</button></form><div class="statusmsg" id="trackMsg" role="status"></div><p class="notice">Live shipment status is fetched securely from the ROUTNEXA tracking system. Only shipment reference, status and update dates are displayed.</p></div>
  </div>
 </section>
 <section id="services"><div class="wrap"><div class="section-head"><div class="eyebrow">What we do</div><h2>Our Services</h2><p>Flexible courier support for personal shipments and business needs.</p></div>
@@ -72,7 +72,37 @@ footer{padding:34px 0;border-top:1px solid var(--line);background:#061126}.foot{
 <footer><div class="wrap foot"><div><strong class="brand">ROUT<span>NEXA</span></strong><div>© <span id="year"></span> ROUTNEXA. All rights reserved.</div></div><div class="footlinks"><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="#" onclick="alert('Add your reviewed Privacy Policy before publishing.');return false;">Privacy Policy</a><a href="#" onclick="alert('Add your reviewed Terms & Conditions before publishing.');return false;">Terms</a></div></div></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('trackForm').addEventListener('submit',function(e){e.preventDefault();const id=document.getElementById('trackingId').value.trim();document.getElementById('trackMsg').textContent=id?'Tracking is not connected yet. Please connect your ROUTNEXA shipment database to show live status.':'';});
+const SUPABASE_URL='https://adcoisgucalhidfqhrkr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_9a2l8Hky2gvD1Byb-X0H2w_QbgQ7_G4';
+document.getElementById('trackForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ const awb=document.getElementById('trackingId').value.trim();
+ const msg=document.getElementById('trackMsg');
+ if(!awb){msg.textContent='Please enter your tracking number.';return;}
+ msg.textContent='Checking shipment status...';
+ try{
+  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/track_shipment',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY},
+   body:JSON.stringify({p_awb:awb})
+  });
+  if(!response.ok){throw new Error('Tracking service is temporarily unavailable. Please try again.');}
+  const rows=await response.json();
+  if(!Array.isArray(rows)||rows.length===0){msg.textContent='No shipment found. Please check your tracking number.';return;}
+  const s=rows[0];
+  const labels={pending:'Pending',booked:'Booked',picked_up:'Picked Up',in_transit:'In Transit',out_for_delivery:'Out for Delivery',delivered:'Delivered',cancelled:'Cancelled'};
+  const status=String(s.status||'Updated').toLowerCase();
+  const pretty=labels[status]||status.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const date=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Not updated';
+  msg.innerHTML='<div style="margin-top:12px;padding:18px;border:1px solid #ff7a00;border-radius:12px;background:#09172f"><div style="font-size:.9rem;color:#b8c5d9">TRACKING NUMBER</div><div style="font-weight:800;margin-bottom:12px"></div><div style="font-size:1.2rem;color:#ff9a3d;font-weight:900;margin-bottom:10px"></div><div style="color:#d9e2f1;font-size:.9rem">Last updated: </div><div style="color:#d9e2f1;font-size:.9rem">Booked: </div><div style="color:#d9e2f1;font-size:.9rem">Picked up: </div><div style="color:#d9e2f1;font-size:.9rem">Delivered: </div></div>';
+  const box=msg.firstElementChild;const divs=box.querySelectorAll('div');
+  divs[1].textContent=s.awb_number||awb;divs[2].textContent=pretty;
+  divs[3].textContent='Last updated: '+date(s.updated_at);
+  divs[4].textContent='Booked: '+date(s.created_at);
+  divs[5].textContent='Picked up: '+date(s.picked_up_at);
+  divs[6].textContent='Delivered: '+date(s.delivered_at);
+ }catch(err){msg.textContent=err.message||'Unable to check tracking right now. Please try again.';}
+});
 document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('contactMsg').textContent='This demo form is not connected yet. Please connect an email or form backend before publishing.';});
 </script>
 </body></html>
