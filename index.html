@@ -516,6 +516,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     "use strict";
 
@@ -760,6 +761,22 @@
     supa.auth.getSession().then(({data})=>{if(data.session){portalRole=String(data.session.user.app_metadata?.role||'seller').toLowerCase();acceptPortalSession(data.session.user);}});
     supa.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');}});
 
+    // Expose portal actions for the visible portal buttons and inline dashboard controls.
+    window.choosePortal = choosePortal;
+    window.portalLogout = portalLogout;
+    window.sellerTab = sellerTab;
+    window.loadSellerOrders = loadSellerOrders;
+    window.loadRiderOrders = loadRiderOrders;
+    window.loadAdminOrders = loadAdminOrders;
+    window.riderUpdateStatus = riderUpdateStatus;
+    window.adminSaveShipment = adminSaveShipment;
+    window.saveSellerProfile = saveSellerProfile;
+    document.querySelectorAll('[data-role-choice]').forEach(button => {
+      button.addEventListener('click', () => {
+        choosePortal(button.dataset.roleChoice);
+        $('portalAuth').scrollIntoView({behavior:'smooth', block:'center'});
+      });
+    });
   </script>
 </body>
 </html>
