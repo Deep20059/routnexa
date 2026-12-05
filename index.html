@@ -702,12 +702,37 @@
     });
 
 
+    // Portal chooser is wired before Supabase initialization so role buttons remain clickable
+    // even if the Supabase CDN fails to load.
+    const $ = id => document.getElementById(id);
+    window.choosePortal = function(role) {
+      const title = $('portalAuthTitle');
+      const help = $('portalAuthHelp');
+      const loginButton = $('portalLoginButton');
+      const signup = $('sellerSignupArea');
+      const alertBox = $('portalAlert');
+      if (!title || !help || !loginButton || !signup || !alertBox) return;
+      document.querySelectorAll('[data-role-choice]').forEach(b => b.classList.toggle('active', b.dataset.roleChoice === role));
+      title.textContent = role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : 'Admin Login';
+      help.textContent = role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : 'Sign in with your authorized ROUTNEXA administrator account.';
+      loginButton.textContent = 'Login to ' + role.charAt(0).toUpperCase() + role.slice(1) + ' Portal →';
+      signup.classList.toggle('portal-hidden', role !== 'seller');
+      alertBox.innerHTML = '';
+      window.selectedPortalRole = role;
+    };
+    document.addEventListener('click', function(event) {
+      const button = event.target.closest && event.target.closest('[data-role-choice]');
+      if (!button) return;
+      event.preventDefault();
+      window.choosePortal(button.dataset.roleChoice);
+      $('portalAuth')?.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+
     // Supabase-powered role portals. Roles must be set in trusted app_metadata by an administrator.
-    const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const supa = window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     let portalRole = 'seller';
     let portalUser = null;
     let sellerOrdersCache = [];
-    const $ = id => document.getElementById(id);
     function portalMsg(id, text, isError=false) { const el=$(id); if(el) el.innerHTML='<div class="portal-alert '+(isError?'error':'')+'">'+escapeHTML(text)+'</div>'; }
     function choosePortal(role) {
       portalRole=role;
@@ -735,13 +760,15 @@
       portalUser=user; setPortalDashboard(assignedRole,user);
     }
     $('portalLoginForm').addEventListener('submit',async e=>{
-      e.preventDefault(); $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in...');
+      e.preventDefault();
+      if(!supa){portalMsg('portalAlert','Login service did not load. Check internet and refresh the page.',true);return;}
+      $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in...');
       const {data,error}=await supa.auth.signInWithPassword({email:$('portalEmail').value.trim(),password:$('portalPassword').value});
       $('portalLoginButton').disabled=false;
       if(error){portalMsg('portalAlert',error.message,true);return;} await acceptPortalSession(data.user);
     });
     $('portalSignupForm').addEventListener('submit',async e=>{
-      e.preventDefault(); const name=$('portalSignupName').value.trim(),email=$('portalSignupEmail').value.trim(),password=$('portalSignupPassword').value;
+      e.preventDefault(); if(!supa){portalMsg('portalAlert','Login service did not load. Check internet and refresh the page.',true);return;} const name=$('portalSignupName').value.trim(),email=$('portalSignupEmail').value.trim(),password=$('portalSignupPassword').value;
       if(password.length<6){portalMsg('portalAlert','Password must contain at least 6 characters.',true);return;}
       const {data,error}=await supa.auth.signUp({email,password,options:{data:{full_name:name}}});
       if(error){portalMsg('portalAlert',error.message,true);return;}
@@ -788,8 +815,10 @@
       if(error){alert('Could not update shipment status: '+error.message);return;}
       loadAdminOrders();
     }
-    supa.auth.getSession().then(({data})=>{if(data.session){portalRole=String(data.session.user.app_metadata?.role||'seller').toLowerCase();acceptPortalSession(data.session.user);}});
-    supa.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');}});
+    if(supa){
+      supa.auth.getSession().then(({data})=>{if(data.session){portalRole=String(data.session.user.app_metadata?.role||'seller').toLowerCase();acceptPortalSession(data.session.user);}});
+      supa.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');}});
+    }
 
     // Expose portal actions for the visible portal buttons and inline dashboard controls.
     window.choosePortal = choosePortal;
