@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ROUTNEXA courier and logistics — Your Parcel, Our Responsibility.">
+<title>ROUTNEXA | Courier & Logistics</title>
+<style>
+:root{--navy:#08152d;--navy2:#10264a;--orange:#ff7a00;--white:#fff;--muted:#b8c5d9;--line:rgba(255,255,255,.12);--panel:#10213e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--navy);color:var(--white);font-family:Inter,Arial,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(8,21,45,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{font-size:1.55rem;font-weight:900;letter-spacing:1.5px}.brand span{color:var(--orange)}.navlinks{display:flex;gap:24px;align-items:center;font-size:.92rem;color:#d9e2f1}.navlinks a:hover{color:var(--orange)}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:9px;background:var(--orange);color:#111827;font-weight:800;border:0;cursor:pointer}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.outline{background:transparent;border:1px solid var(--orange);color:#fff}
+.menu{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px 12px;font-size:1.2rem}
+.hero{padding:82px 0 70px;background:radial-gradient(circle at 85% 25%,rgba(255,122,0,.18),transparent 28%),linear-gradient(135deg,#08152d,#10284d);overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}.eyebrow{color:var(--orange);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:.78rem}.hero h1{font-size:clamp(2.7rem,6vw,4.8rem);line-height:1.04;margin:16px 0 20px;letter-spacing:-2px}.hero h1 span{color:var(--orange)}.hero p{font-size:1.08rem;color:var(--muted);max-width:580px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:28px}.visual{min-height:350px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025));display:grid;place-items:center;position:relative;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.24)}.visual:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:rgba(255,122,0,.16);filter:blur(20px)}.delivery-art{position:relative;text-align:center}.delivery-art .emoji{font-size:7rem;line-height:1.3}.delivery-art h3{margin:4px 0;font-size:1.4rem}.delivery-art p{margin:0;font-size:.9rem}.mini-card{position:absolute;bottom:22px;right:18px;background:#fff;color:#13213a;border-radius:12px;padding:12px 16px;font-weight:800;box-shadow:0 12px 30px #0005}.mini-card small{display:block;color:#64748b;font-weight:600}
+section{padding:78px 0}.section-head{text-align:center;max-width:700px;margin:0 auto 42px}.section-head h2{font-size:clamp(2rem,4vw,2.8rem);margin:8px 0}.section-head p{color:var(--muted);margin:0}.tracking{background:#0d1d38}.trackbox{max-width:760px;margin:auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.trackform{display:flex;gap:12px}.trackform input,.contactform input,.contactform textarea{width:100%;padding:15px 16px;border:1px solid #314563;background:#09172f;color:#fff;border-radius:9px;font:inherit;outline:none}.trackform input:focus,.contactform input:focus,.contactform textarea:focus{border-color:var(--orange)}.notice{font-size:.86rem;color:var(--muted);margin:14px 0 0}.statusmsg{margin-top:14px;color:#ffd1a6;min-height:24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;transition:.2s}.card:hover{transform:translateY(-5px);border-color:rgba(255,122,0,.6)}.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,122,0,.14);font-size:1.6rem}.card h3{margin:17px 0 8px}.card p{color:var(--muted);margin:0}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.about-panel{padding:32px;border-radius:20px;background:linear-gradient(145deg,#142d53,#0d1d38);border:1px solid var(--line)}.about-panel .big{font-size:3.5rem}.checks{list-style:none;padding:0;margin:22px 0}.checks li{margin:12px 0;color:#d9e2f1}.checks li:before{content:"✓";color:var(--orange);font-weight:900;margin-right:10px}
+.partner{background:linear-gradient(110deg,#10284b,#0c1a34)}.partnerbox{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:36px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.04)}.partnerbox h2{font-size:2rem;margin:0 0 8px}.partnerbox p{color:var(--muted);margin:0}
+.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px}.contact-info,.contactform{padding:28px;border-radius:17px;background:var(--panel);border:1px solid var(--line)}.contact-info p{color:var(--muted)}.contactform{display:grid;gap:13px}.contactform textarea{min-height:125px;resize:vertical}.formmsg{color:#ffd1a6;font-size:.9rem;min-height:20px}
+footer{padding:34px 0;border-top:1px solid var(--line);background:#061126}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.9rem}.footlinks{display:flex;gap:18px;flex-wrap:wrap}.footlinks a:hover{color:var(--orange)}
+@media(max-width:800px){.navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:#08152d;padding:20px 5%;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}.navlinks.open{display:flex}.menu{display:block}.nav>.btn{display:none}.hero{padding:60px 0}.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.visual{min-height:270px}.cards{grid-template-columns:1fr 1fr}.partnerbox{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.trackform{flex-direction:column}.hero h1{letter-spacing:-1px}.trackbox{padding:18px}.partnerbox{padding:25px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#home">ROUT<span>NEXA</span></a>
+  <nav class="navlinks" id="navlinks">
+   <a href="#home">Home</a><a href="#tracking">Track Parcel</a><a href="#services">Services</a><a href="#about">About</a><a href="#partner">Delivery Partner</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="btn" href="#tracking">Track Shipment</a>
+  <button class="menu" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+ </div>
+</header>
+<main>
+<section class="hero" id="home">
+ <div class="wrap hero-grid">
+  <div><div class="eyebrow">Courier • Logistics • Delivery</div>
+   <h1>Your Parcel.<br><span>Our Responsibility.</span></h1>
+   <p>Courier and logistics solutions designed around secure handling, dependable service and a smoother delivery experience.</p>
+   <div class="actions"><a class="btn" href="#tracking">Track Your Parcel</a><a class="btn outline" href="#services">Explore Services</a></div>
+  </div>
+  <div class="visual"><div class="delivery-art"><div class="emoji">📦 🚚</div><h3>Moving parcels forward</h3><p>Reliable delivery starts with responsibility.</p></div><div class="mini-card">ROUTNEXA<small>Courier & Logistics</small></div></div>
+ </div>
+</section>
+<section class="tracking" id="tracking">
+ <div class="wrap"><div class="section-head"><div class="eyebrow">Shipment updates</div><h2>Track Your Parcel</h2><p>Enter your shipment reference to check its delivery progress.</p></div>
+  <div class="trackbox"><form class="trackform" id="trackForm"><input id="trackingId" required placeholder="Enter tracking / shipment ID" aria-label="Tracking ID"><button class="btn" type="submit">Track Now</button></form><div class="statusmsg" id="trackMsg" role="status"></div><p class="notice">Tracking lookup will become active once the ROUTNEXA shipment system is connected. This website currently provides the front-end interface only.</p></div>
+ </div>
+</section>
+<section id="services"><div class="wrap"><div class="section-head"><div class="eyebrow">What we do</div><h2>Our Services</h2><p>Flexible courier support for personal shipments and business needs.</p></div>
+ <div class="cards">
+  <article class="card"><div class="ico">⚡</div><h3>Express Delivery</h3><p>For shipments that need priority handling and a faster delivery experience.</p></article>
+  <article class="card"><div class="ico">📦</div><h3>Standard Courier</h3><p>Practical parcel delivery solutions for everyday shipping requirements.</p></article>
+  <article class="card"><div class="ico">📍</div><h3>Shipment Tracking</h3><p>A simple way to follow shipment progress once tracking is connected.</p></article>
+  <article class="card"><div class="ico">🏢</div><h3>Business Logistics</h3><p>Courier support designed for sellers, shops and growing businesses.</p></article>
+  <article class="card"><div class="ico">🤝</div><h3>Delivery Partners</h3><p>Opportunities to work with a delivery network focused on responsibility.</p></article>
+  <article class="card"><div class="ico">🛡️</div><h3>Careful Handling</h3><p>We value secure parcel handling and clear communication at every step.</p></article>
+ </div></div></section>
+<section id="about" style="background:#0d1d38"><div class="wrap about-grid">
+ <div><div class="eyebrow">About ROUTNEXA</div><h2 style="font-size:2.5rem;line-height:1.15">Delivery with care.<br><span style="color:var(--orange)">Service with purpose.</span></h2><p style="color:var(--muted)">ROUTNEXA is a courier and logistics brand focused on making parcel delivery simple, safe and reliable. Our goal is to build convenient shipping solutions, transparent shipment updates and dependable delivery support.</p><ul class="checks"><li>Customer-focused service</li><li>Responsible parcel handling</li><li>Clear communication</li><li>Technology-led delivery experience</li></ul></div>
+ <div class="about-panel"><div class="big">🧭</div><h3>Our Responsibility</h3><p style="color:var(--muted)">Every parcel matters. We aim to make each shipment journey easier to understand and easier to manage.</p></div>
+ </div></section>
+<section class="partner" id="partner"><div class="wrap partnerbox"><div><div class="eyebrow">Grow with us</div><h2>Become a ROUTNEXA Delivery Partner</h2><p>Interested in joining our delivery network? Contact our team to discuss partner opportunities.</p></div><a class="btn" href="#contact">Enquire Now</a></div></section>
+<section id="contact"><div class="wrap"><div class="section-head"><div class="eyebrow">Get in touch</div><h2>Contact ROUTNEXA</h2><p>Send an enquiry and our team can get back to you after contact details are configured.</p></div>
+ <div class="contact-grid"><div class="contact-info"><h3>We’re here to help</h3><p>For shipment questions, business enquiries or delivery partner interest, use the enquiry form.</p><p><strong>Brand:</strong> ROUTNEXA</p><p><strong>Mobile:</strong> <a href="tel:+918755503794">+91 87555 03794</a></p><p><strong>Email:</strong> <a href="mailto:routnexa@gmail.com">routnexa@gmail.com</a></p><p><strong>Tagline:</strong> Your Parcel, Our Responsibility.</p><p class="notice">Add your verified business email, phone number and office address here before publishing.</p></div>
+ <form class="contactform" id="contactForm"><input required placeholder="Your name" aria-label="Your name"><input type="email" required placeholder="Email address" aria-label="Email address"><input placeholder="Phone number (optional)" aria-label="Phone number"><textarea required placeholder="How can we help?" aria-label="Message"></textarea><button class="btn" type="submit">Send Enquiry</button><div class="formmsg" id="contactMsg" role="status"></div><p class="notice">This sample form is not connected to an email or database yet. Connect a form service or backend before accepting live enquiries.</p></form>
+ </div></div></section>
+</main>
+<footer><div class="wrap foot"><div><strong class="brand">ROUT<span>NEXA</span></strong><div>© <span id="year"></span> ROUTNEXA. All rights reserved.</div></div><div class="footlinks"><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="#" onclick="alert('Add your reviewed Privacy Policy before publishing.');return false;">Privacy Policy</a><a href="#" onclick="alert('Add your reviewed Terms & Conditions before publishing.');return false;">Terms</a></div></div></footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('trackForm').addEventListener('submit',function(e){e.preventDefault();const id=document.getElementById('trackingId').value.trim();document.getElementById('trackMsg').textContent=id?'Tracking is not connected yet. Please connect your ROUTNEXA shipment database to show live status.':'';});
+document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('contactMsg').textContent='This demo form is not connected yet. Please connect an email or form backend before publishing.';});
+</script>
+</body></html>
