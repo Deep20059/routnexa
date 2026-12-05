@@ -1,632 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071426">
-  <meta name="description" content="ROUTNEXA — dependable courier and logistics solutions. Track your shipment with confidence.">
-  <title>ROUTNEXA | Your Parcel, Our Responsibility.</title>
-  <style>
-    :root {
-      --bg: #071426;
-      --bg-deep: #040b15;
-      --panel: #0d2038;
-      --panel-2: #102945;
-      --line: rgba(167, 194, 224, .14);
-      --text: #f4f7fb;
-      --muted: #a9b8ca;
-      --orange: #ff791f;
-      --orange-2: #ff9a42;
-      --green: #39d69a;
-      --red: #ff6b6b;
-      --shadow: 0 22px 60px rgba(0, 0, 0, .28);
-      --radius: 22px;
-      --max: 1160px;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-    body {
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 80% 5%, rgba(255, 121, 31, .10), transparent 32%),
-        radial-gradient(ellipse at 5% 30%, rgba(36, 104, 170, .13), transparent 35%),
-        var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    button, input, textarea { font: inherit; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      color: var(--orange-2); font-size: .76rem; font-weight: 800;
-      letter-spacing: .16em; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--orange); }
-    h1, h2, h3, p { margin-top: 0; }
-    h1, h2, h3 { line-height: 1.12; letter-spacing: -.035em; }
-    h2 { font-size: clamp(2rem, 4vw, 3.15rem); margin: 13px 0 15px; }
-    .section-copy { color: var(--muted); max-width: 650px; margin: 0 auto; }
-    .section-head { text-align: center; margin: 0 auto 46px; }
-    .section { padding: 96px 0; }
-    .btn {
-      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
-      min-height: 49px; padding: 0 22px; border: 0; border-radius: 12px;
-      color: #1b1008; background: linear-gradient(135deg, var(--orange-2), var(--orange));
-      font-weight: 850; cursor: pointer; box-shadow: 0 9px 26px rgba(255, 121, 31, .2);
-      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 13px 30px rgba(255, 121, 31, .3); filter: brightness(1.04); }
-    .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 3px solid rgba(255, 154, 66, .65); outline-offset: 3px;
-    }
-    .btn-secondary {
-      color: var(--text); background: rgba(255,255,255,.045);
-      border: 1px solid var(--line); box-shadow: none;
-    }
-    .site-header {
-      position: sticky; z-index: 50; top: 0; backdrop-filter: blur(18px);
-      background: rgba(4, 13, 25, .84); border-bottom: 1px solid rgba(255,255,255,.07);
-    }
-    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 950; letter-spacing: .07em; font-size: 1.2rem; }
-    .brand-mark {
-      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px;
-      color: #1a1009; background: linear-gradient(145deg, #ffad5e, var(--orange));
-      box-shadow: 0 7px 20px rgba(255,121,31,.22);
-    }
-    .brand-mark svg { width: 24px; height: 24px; }
-    .brand span:last-child b { color: var(--orange-2); }
-    .nav-links { display: flex; align-items: center; gap: 28px; color: #c2cede; font-size: .91rem; font-weight: 650; }
-    .nav-links a { transition: color .2s ease; }
-    .nav-links a:hover { color: var(--orange-2); }
-    .menu-toggle {
-      display: none; width: 44px; height: 44px; border-radius: 11px;
-      border: 1px solid var(--line); color: white; background: var(--panel); cursor: pointer;
-    }
-    .hero { position: relative; padding: 92px 0 82px; overflow: hidden; }
-    .hero::after {
-      content: ""; position: absolute; width: 520px; height: 520px; right: -170px; top: 5px;
-      border: 1px solid rgba(255,154,66,.13); border-radius: 50%;
-      box-shadow: 0 0 0 45px rgba(255,154,66,.025), 0 0 0 95px rgba(255,154,66,.02);
-      pointer-events: none;
-    }
-    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.06fr .94fr; align-items: center; gap: 54px; }
-    .hero h1 { font-size: clamp(2.9rem, 6.4vw, 5.35rem); margin: 20px 0 22px; max-width: 690px; }
-    .hero h1 span { color: var(--orange-2); }
-    .hero-copy { color: #b7c5d6; max-width: 560px; font-size: 1.08rem; margin-bottom: 30px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; }
-    .hero-points { display: flex; flex-wrap: wrap; gap: 23px; margin-top: 35px; color: #c1ccda; font-size: .86rem; }
-    .hero-points span { display: inline-flex; align-items: center; gap: 8px; }
-    .check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--green); background: rgba(57,214,154,.12); font-size: .75rem; }
-    .hero-art { min-height: 390px; position: relative; display: grid; place-items: center; }
-    .art-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,121,31,.15); filter: blur(70px); }
-    .parcel-scene {
-      position: relative; width: min(100%, 470px); aspect-ratio: 1.12;
-      display: grid; place-items: center; border: 1px solid rgba(255,255,255,.11);
-      border-radius: 32px; background: linear-gradient(145deg, rgba(18,48,78,.88), rgba(8,24,43,.75));
-      box-shadow: var(--shadow); overflow: hidden;
-    }
-    .parcel-scene::before, .parcel-scene::after {
-      content: ""; position: absolute; width: 270px; height: 270px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%;
-    }
-    .parcel-scene::after { width: 360px; height: 360px; }
-    .parcel-svg { position: relative; z-index: 2; width: 78%; max-width: 350px; filter: drop-shadow(0 25px 20px rgba(0,0,0,.28)); }
-    .float-tag {
-      position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px;
-      padding: 12px 15px; border-radius: 14px; background: rgba(5,18,33,.9);
-      border: 1px solid rgba(255,255,255,.13); box-shadow: 0 12px 28px rgba(0,0,0,.22);
-      font-size: .82rem; font-weight: 750;
-    }
-    .float-tag small { display: block; color: var(--muted); font-size: .68rem; font-weight: 500; }
-    .tag-one { left: -14px; top: 18%; animation: float 4s ease-in-out infinite; }
-    .tag-two { right: -12px; bottom: 17%; animation: float 4.5s ease-in-out infinite reverse; }
-    .tag-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; color: var(--orange-2); background: rgba(255,121,31,.13); }
-    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-    .trust-strip { border-block: 1px solid var(--line); background: rgba(255,255,255,.018); }
-    .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .trust-item { display: flex; justify-content: center; align-items: center; gap: 13px; padding: 23px 14px; border-right: 1px solid var(--line); }
-    .trust-item:last-child { border: 0; }
-    .trust-icon { color: var(--orange-2); font-size: 1.35rem; }
-    .trust-item strong { display: block; font-size: .95rem; }
-    .trust-item small { color: var(--muted); font-size: .77rem; }
-    .tracking-section { background: linear-gradient(180deg, rgba(12,31,53,.55), rgba(7,20,38,.1)); }
-    .tracking-card {
-      max-width: 900px; margin: 0 auto; padding: clamp(22px, 4vw, 40px);
-      border-radius: 25px; border: 1px solid rgba(255,255,255,.12);
-      background: linear-gradient(145deg, rgba(17,43,70,.94), rgba(9,27,48,.96)); box-shadow: var(--shadow);
-    }
-    .tracking-form { display: flex; gap: 12px; margin-top: 25px; }
-    .field { flex: 1; min-width: 0; }
-    .field label { display: block; margin-bottom: 8px; color: #d5deea; font-size: .83rem; font-weight: 750; }
-    .field input, .field textarea {
-      width: 100%; min-height: 52px; padding: 0 16px; border-radius: 11px;
-      color: white; background: rgba(3,13,25,.68); border: 1px solid rgba(180,204,230,.2);
-    }
-    .field input::placeholder, .field textarea::placeholder { color: #71849b; }
-    .tracking-form .btn { align-self: end; min-width: 150px; }
-    .form-hint { color: #8295aa; font-size: .77rem; margin: 12px 0 0; }
-    .tracking-result { margin-top: 25px; }
-    .notice { padding: 14px 16px; border-radius: 12px; font-size: .9rem; }
-    .notice.error { color: #ffd2d2; background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.25); }
-    .notice.info { color: #d2e5fa; background: rgba(76,151,220,.1); border: 1px solid rgba(76,151,220,.23); }
-    .notice.success { color: #c6f7e4; background: rgba(57,214,154,.09); border: 1px solid rgba(57,214,154,.22); }
-    .loading { display: flex; align-items: center; gap: 12px; color: #d6e2ef; padding: 17px 4px; }
-    .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.17); border-top-color: var(--orange); border-radius: 50%; animation: spin .75s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .result-panel { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(4,15,28,.4); }
-    .result-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
-    .result-top small, .detail small { display: block; color: var(--muted); font-size: .73rem; margin-bottom: 3px; }
-    .result-top strong { overflow-wrap: anywhere; }
-    .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 30px; color: #ffd4b5; background: rgba(255,121,31,.13); border: 1px solid rgba(255,121,31,.25); font-size: .76rem; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
-    .details-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 20px; }
-    .detail { min-width: 0; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.035); }
-    .detail strong { font-size: .83rem; overflow-wrap: anywhere; }
-    .timeline-wrap { padding: 6px 20px 24px; }
-    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
-    .timeline::before { content: ""; position: absolute; top: 16px; left: 12.5%; right: 12.5%; height: 3px; background: rgba(255,255,255,.12); }
-    .timeline-progress { position: absolute; top: 16px; left: 12.5%; height: 3px; width: 0; background: var(--green); transition: width .45s ease; }
-    .step { position: relative; z-index: 1; text-align: center; padding: 0 5px; color: #788ba1; }
-    .step-dot { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 50%; background: #1a3048; border: 2px solid #41556b; color: #91a3b7; font-size: .8rem; font-weight: 850; }
-    .step.done { color: #d7e7e1; }
-    .step.done .step-dot { color: #042117; background: var(--green); border-color: var(--green); }
-    .step.current .step-dot { color: #241205; background: var(--orange-2); border-color: var(--orange-2); box-shadow: 0 0 0 5px rgba(255,121,31,.12); }
-    .step strong { display: block; font-size: .77rem; line-height: 1.3; }
-    .step small { display: block; margin-top: 5px; color: #8193a8; font-size: .68rem; }
-    .service-grid, .benefit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .service-card, .benefit-card {
-      padding: 27px; border: 1px solid var(--line); border-radius: 18px;
-      background: linear-gradient(145deg, rgba(17,43,70,.76), rgba(9,26,46,.7));
-      transition: transform .25s ease, border-color .25s ease;
-    }
-    .service-card:hover, .benefit-card:hover { transform: translateY(-5px); border-color: rgba(255,154,66,.38); }
-    .card-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 15px; color: var(--orange-2); background: rgba(255,121,31,.12); }
-    .card-icon svg { width: 26px; height: 26px; }
-    .service-card h3, .benefit-card h3 { font-size: 1.12rem; margin-bottom: 10px; }
-    .service-card p, .benefit-card p { color: var(--muted); font-size: .9rem; margin-bottom: 0; }
-    .why-section { background: rgba(255,255,255,.018); border-block: 1px solid rgba(255,255,255,.04); }
-    .benefit-card { background: rgba(12,31,53,.56); }
-    .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: flow; }
-    .how-step { position: relative; padding: 25px 20px; border-top: 2px solid rgba(255,121,31,.55); background: rgba(255,255,255,.025); border-radius: 0 0 14px 14px; }
-    .how-step::before { counter-increment: flow; content: "0" counter(flow); display: block; color: var(--orange-2); font-size: 1.65rem; font-weight: 900; margin-bottom: 19px; }
-    .how-step h3 { font-size: 1rem; margin-bottom: 8px; }
-    .how-step p { color: var(--muted); font-size: .84rem; margin: 0; }
-    .contact-section { padding-top: 72px; }
-    .contact-box {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 35px; padding: clamp(25px, 5vw, 48px);
-      border-radius: 24px; border: 1px solid rgba(255,255,255,.12);
-      background: linear-gradient(120deg, #102b48, #0b1c31); box-shadow: var(--shadow);
-    }
-    .contact-box h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
-    .contact-box p { color: var(--muted); }
-    .contact-list { display: grid; gap: 15px; margin-top: 25px; }
-    .contact-link { display: flex; align-items: center; gap: 13px; color: #e6edf5; overflow-wrap: anywhere; }
-    .contact-link .card-icon { width: 40px; height: 40px; margin: 0; flex: 0 0 40px; border-radius: 11px; }
-    .contact-note { align-self: center; padding: 22px; border-radius: 16px; background: rgba(3,14,26,.42); border: 1px solid var(--line); }
-    .contact-note strong { display: block; margin-bottom: 8px; }
-    .contact-note p { font-size: .88rem; margin-bottom: 16px; }
-    footer { margin-top: 95px; padding: 35px 0 22px; background: #040c17; border-top: 1px solid var(--line); }
-    .footer-main { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding-bottom: 25px; }
-    .footer-main p { color: var(--muted); font-size: .83rem; margin: 10px 0 0; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: #b6c4d4; font-size: .84rem; }
-    .footer-links a:hover { color: var(--orange-2); }
-    .copyright { padding-top: 18px; border-top: 1px solid var(--line); color: #788ba1; font-size: .76rem; text-align: center; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    @media (max-width: 900px) {
-      .hero-grid { gap: 28px; grid-template-columns: 1fr  .9fr; }
-      .hero h1 { font-size: clamp(2.7rem, 6vw, 4.2rem); }
-      .service-grid, .benefit-grid { grid-template-columns: repeat(2, 1fr); }
-      .how-grid { grid-template-columns: repeat(2, 1fr); }
-      .details-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 680px) {
-      .container { width: min(var(--max), calc(100% - 30px)); }
-      .section { padding: 70px 0; }
-      .nav { min-height: 68px; }
-      .menu-toggle { display: grid; place-items: center; }
-      .nav-links {
-        display: none; position: absolute; top: 68px; left: 0; right: 0; padding: 18px 22px 22px;
-        background: rgba(4,13,25,.98); border-bottom: 1px solid var(--line);
-        flex-direction: column; align-items: stretch; gap: 0;
-      }
-      .nav-links.open { display: flex; }
-      .nav-links a { padding: 12px 5px; border-bottom: 1px solid rgba(255,255,255,.06); }
-      .nav-links .btn { margin-top: 13px; }
-      .hero { padding: 65px 0 55px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
-      .hero h1 { font-size: clamp(2.65rem, 12vw, 4rem); }
-      .hero-copy { font-size: 1rem; }
-      .hero-art { min-height: 300px; }
-      .parcel-scene { width: min(100%, 420px); }
-      .tag-one { left: 0; }
-      .tag-two { right: 0; }
-      .trust-grid { grid-template-columns: 1fr; padding: 8px 0; }
-      .trust-item { justify-content: flex-start; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 8px; }
-      .trust-item:last-child { border-bottom: 0; }
-      .tracking-form { flex-direction: column; }
-      .tracking-form .btn { width: 100%; }
-      .result-top { align-items: flex-start; flex-direction: column; }
-      .details-grid { gap: 8px; padding: 13px; }
-      .detail { padding: 10px; }
-      .timeline-wrap { padding-inline: 10px; }
-      .timeline::before { left: 12%; right: 12%; }
-      .timeline-progress { left: 12%; }
-      .step { padding: 0 2px; }
-      .step strong { font-size: .68rem; }
-      .step small { font-size: .61rem; }
-      .step-dot { width: 30px; height: 30px; font-size: .72rem; margin-bottom: 8px; }
-      .timeline::before, .timeline-progress { top: 14px; }
-      .service-grid, .benefit-grid, .how-grid { grid-template-columns: 1fr; }
-      .contact-box { grid-template-columns: 1fr; gap: 22px; }
-      .footer-main { align-items: flex-start; flex-direction: column; }
-      .footer-links { gap: 14px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>ROUTNEXA — Smart Courier & Logistics</title>
+<meta name="description" content="ROUTNEXA courier booking, shipment management and parcel tracking. Your Parcel, Our Responsibility.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#071426;--bg2:#0a1c32;--surface:#10243d;--surface2:#142d4a;--line:#28415f;--text:#f4f7fb;--muted:#9fb0c4;--orange:#ff8a26;--orange2:#ffad5e;--green:#39d39a;--red:#ff7180;--shadow:0 18px 50px #0004}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#163353 0,transparent 38%),linear-gradient(145deg,#06101f,#0a1b30 55%,#071426);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.shell{max-width:1180px;margin:auto;padding:0 22px}.topbar{position:sticky;top:0;z-index:20;background:#071426eF;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}.topinner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:950;letter-spacing:1.1px}.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#ffb15e);display:grid;place-items:center;color:#1b120a;font-weight:1000;box-shadow:0 8px 24px #ff8a2638}.logo span:last-child{color:var(--orange)}.nav{display:flex;align-items:center;gap:7px}.nav a{padding:10px 12px;color:#c0cede;border-radius:9px;font-size:13px;font-weight:650}.nav a:hover{background:#ffffff0c;color:white}.actions{display:flex;align-items:center;gap:9px}.btn{border:1px solid transparent;border-radius:11px;padding:11px 16px;font-weight:800;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#211407;box-shadow:0 8px 22px #ff8a2625;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn.ghost{background:#ffffff08;border-color:#ffffff20;color:#eaf1f8;box-shadow:none}.btn.subtle{background:#1b3552;color:#eaf1f8;border-color:#35516f;box-shadow:none}.btn.danger{background:#5a2634;color:white;box-shadow:none}.btn.small{padding:8px 11px;font-size:12px}.mobile-menu{display:none}.hero{padding:72px 0 48px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:42px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--orange2);font-size:11px;font-weight:900;letter-spacing:2.3px;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px #39d39a20}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-2.4px;margin:17px 0}.hero h1 em{font-style:normal;color:var(--orange)}.hero p{color:#afbed0;max-width:590px;font-size:17px;line-height:1.75}.hero-ctas{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}.hero-note{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;color:#aebed0;font-size:12px}.hero-note span{display:flex;align-items:center;gap:7px}.hero-art{position:relative;min-height:350px;border:1px solid #ffffff16;border-radius:28px;background:linear-gradient(145deg,#173657,#0b2039);box-shadow:var(--shadow);overflow:hidden;padding:28px;display:flex;align-items:center;justify-content:center}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ff9a3d28;border-radius:50%;width:290px;height:290px}.hero-art:after{width:390px;height:390px}.parcel{position:relative;z-index:1;width:190px;height:170px;border-radius:18px;background:linear-gradient(135deg,#ffb15e,#f47b1c);transform:rotate(-8deg);box-shadow:0 28px 45px #0006;display:grid;place-items:center;color:#281707;font-size:54px}.parcel:after{content:"ROUTNEXA";position:absolute;bottom:20px;font-size:13px;font-weight:1000;letter-spacing:2px}.float-card{position:absolute;z-index:2;background:#0b1d32eF;border:1px solid #ffffff20;border-radius:13px;padding:12px 15px;box-shadow:var(--shadow);font-size:12px}.float-card strong{display:block;font-size:13px}.float-one{top:35px;left:22px}.float-two{bottom:35px;right:22px}.section{padding:38px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.section-head h2{font-size:27px;margin:6px 0 0;letter-spacing:-.7px}.section-head p{color:var(--muted);margin:5px 0 0}.card{background:linear-gradient(145deg,#112943eF,#0c2037);border:1px solid #ffffff14;border-radius:18px;padding:22px;box-shadow:0 12px 35px #0002}.track-card{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-size:12px;font-weight:800;color:#c4d0de}.field input,.field textarea,.field select{width:100%;padding:13px 14px;background:#07182b;border:1px solid #304967;border-radius:10px;color:#f7f9fc;outline:none;min-height:46px}.field textarea{min-height:86px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff8a2618}.field input::placeholder,.field textarea::placeholder{color:#71849a}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{padding:21px}.feature-icon{width:43px;height:43px;border-radius:13px;background:#ff8a261b;color:var(--orange);display:grid;place-items:center;font-size:21px;margin-bottom:15px}.feature h3{margin:0 0 7px}.feature p{color:var(--muted);font-size:13px;margin:0;line-height:1.65}.auth-area{display:grid;grid-template-columns:1fr 1fr;gap:16px}.auth-card h3{margin:0 0 4px;font-size:20px}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:11px;margin:12px 0;background:#123b35;border:1px solid #27765e;color:#c9ffeb;font-size:13px}.notice.error{background:#48232d;border-color:#914353;color:#ffdce1}.dashboard{padding-top:25px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{background:#102943;border:1px solid #2b4562;color:#c8d5e3;border-radius:10px;padding:10px 14px;font-weight:800}.tab.active{background:var(--orange);border-color:var(--orange);color:#251608}.panel{margin:15px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.stat-card{padding:18px}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:29px;font-weight:950;margin-top:5px}.stat-icon{float:right;color:var(--orange);font-size:19px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:13px;flex-wrap:wrap}.row>*{flex:1;min-width:190px}.order{padding:15px;border:1px solid #29425f;background:#091b30;border-radius:13px;margin:10px 0}.order-top{display:flex;justify-content:space-between;align-items:start;gap:10px}.order b{font-size:14px}.pill{display:inline-flex;padding:5px 9px;border-radius:99px;background:#233e5b;color:#dceafa;font-size:11px;font-weight:800}.pill.good{background:#154b39;color:#baffdf}.pill.warn{background:#59431f;color:#ffe2ad}.order-meta{font-size:12px;color:#9fb0c4;margin-top:7px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.step{border-top:3px solid #2a4562;padding-top:12px;color:#8ea2b9;font-size:12px}.step.done{border-color:var(--green);color:#c8f7e2}.empty{text-align:center;padding:30px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px;border-bottom:1px solid #29415c;font-size:12px}th{color:#9fb0c4;text-transform:uppercase;letter-spacing:.7px}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.how-num{font-size:12px;color:var(--orange);font-weight:950;letter-spacing:1px}.how h3{margin:7px 0}.how p{font-size:13px;color:var(--muted);margin:0}.contact{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer{margin-top:55px;border-top:1px solid #ffffff16;padding:25px 0;color:#8ea1b7;font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.user-chip{font-size:12px;color:#c7d5e5;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spinner{display:inline-block;width:15px;height:15px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:850px){.nav{display:none}.hero{grid-template-columns:1fr;padding-top:48px}.hero-art{min-height:270px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.shell{padding:0 15px}.topinner{height:67px}.logo{font-size:18px}.logo-mark{width:34px;height:34px}.actions .btn{padding:9px 11px;font-size:12px}.hero{padding:38px 0 28px;gap:22px}.hero h1{letter-spacing:-1.5px}.hero p{font-size:15px}.hero-art{min-height:230px}.parcel{width:145px;height:130px;font-size:42px}.track-card{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.auth-area,.two-col,.how{grid-template-columns:1fr}.stats{gap:9px}.stat-card{padding:14px}.stat-value{font-size:24px}.section{padding:25px 0}.card{padding:17px}.section-head h2{font-size:23px}.steps{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="#home" aria-label="ROUTNEXA home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5h11.5v10H3zM14.5 11h3.2l3.3 3.3v3.2h-6.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/><path d="M6 10.5h5M6 13.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        </span>
-        <span>ROUT<b>NEXA</b></span>
-      </a>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
-      </button>
-      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-        <a href="#home">Home</a><a href="#tracking">Track Shipment</a><a href="#services">Services</a><a href="#why-us">Why ROUTNEXA</a><a href="#contact">Contact</a>
-        <a class="btn" href="#tracking">Track Parcel <span aria-hidden="true">→</span></a>
-      </nav>
-    </div>
-  </header>
+<header class="topbar"><div class="shell topinner">
+  <a class="logo" href="#"><span class="logo-mark">R</span><span>ROUTNEXA<span>.</span></span></a>
+  <nav class="nav"><a href="#track">Track</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#contact">Contact</a></nav>
+  <div class="actions"><span id="userLabel" class="user-chip hidden"></span><button id="loginTop" class="btn ghost" onclick="scrollAuth('login')">Login</button><button id="signupTop" class="btn" onclick="scrollAuth('signup')">Sign Up</button><button id="logoutTop" class="btn ghost hidden" onclick="logout()">Logout</button></div>
+</div></header>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">Courier &amp; Logistics Solutions</span>
-          <h1>Your Parcel.<br><span>Our Responsibility.</span></h1>
-          <p class="hero-copy">Move every shipment with confidence. ROUTNEXA brings dependable courier and logistics support together with clear shipment tracking.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#tracking">Track Your Shipment <span aria-hidden="true">→</span></a>
-            <a class="btn btn-secondary" href="#services">Explore Services</a>
-          </div>
-          <div class="hero-points">
-            <span><i class="check">✓</i> Simple shipment tracking</span>
-            <span><i class="check">✓</i> Customer-first support</span>
-          </div>
-        </div>
-        <div class="hero-art" aria-label="Illustration of a parcel ready for delivery">
-          <div class="art-glow"></div>
-          <div class="parcel-scene">
-            <div class="float-tag tag-one"><span class="tag-icon">⌖</span><span>Shipment tracking<small>Stay in the loop</small></span></div>
-            <div class="float-tag tag-two"><span class="tag-icon">↗</span><span>On the move<small>Every parcel matters</small></span></div>
-            <svg class="parcel-svg" viewBox="0 0 420 340" role="img" aria-label="Parcel box illustration">
-              <defs><linearGradient id="boxFront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad5e"/><stop offset="1" stop-color="#e96613"/></linearGradient><linearGradient id="boxSide" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c95713"/><stop offset="1" stop-color="#87370f"/></linearGradient><linearGradient id="boxTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd09a"/><stop offset="1" stop-color="#ff923c"/></linearGradient></defs>
-              <ellipse cx="211" cy="291" rx="145" ry="22" fill="#020a12" opacity=".45"/>
-              <path d="M75 111 208 48l143 65-137 70z" fill="url(#boxTop)" stroke="#ffd09a" stroke-width="2"/>
-              <path d="m75 111 139 62v143L75 250z" fill="url(#boxFront)" stroke="#ffb36f" stroke-width="2"/>
-              <path d="m214 173 137-60v137l-137 66z" fill="url(#boxSide)" stroke="#e87932" stroke-width="2"/>
-              <path d="m175 64 143 65-28 13-141-65z" fill="#f47b29" opacity=".9"/>
-              <path d="m193 164 42 19v144l-42-19z" fill="#ffd09a" opacity=".9"/>
-              <path d="m214 183 22 10v144l-22 10z" fill="#b94a11" opacity=".9"/>
-              <path d="m114 129 66 29v69l-66-29z" fill="#102b48" opacity=".95"/>
-              <path d="m127 142 39 17v9l-39-17zM127 160l39 17v9l-39-17z" fill="#ff9a42"/>
-              <path d="m264 158 53-23v11l-53 23zM264 180l53-23v11l-53 23z" fill="#ffb36f" opacity=".8"/>
-              <path d="m90 104 118-56 44 20-119 58z" fill="#fff0dc" opacity=".2"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-    </section>
+<main class="shell">
+<section class="hero">
+ <div><div class="eyebrow"><span class="dot"></span> Smarter shipping starts here</div>
+  <h1>Your delivery.<br><em>Our responsibility.</em></h1>
+  <p>One simple place to book shipments, manage orders and follow every parcel. ROUTNEXA helps sellers move their business forward with confidence.</p>
+  <div class="hero-ctas"><button class="btn" onclick="scrollAuth('signup')">Create Seller Account →</button><button class="btn ghost" onclick="document.getElementById('track').scrollIntoView({behavior:'smooth'})">Track a Parcel</button></div>
+  <div class="hero-note"><span>✓ Easy shipment booking</span><span>✓ AWB tracking</span><span>✓ Seller dashboard</span></div>
+ </div>
+ <div class="hero-art"><div class="float-card float-one"> <strong>📦 Shipment ready</strong><span class="muted">Manage parcels in one place</span></div><div class="parcel">➤</div><div class="float-card float-two"><strong>✓ Track with AWB</strong><span class="muted">Stay updated on delivery</span></div></div>
+</section>
 
-    <div class="trust-strip">
-      <div class="container trust-grid">
-        <div class="trust-item"><span class="trust-icon">◎</span><div><strong>Track with clarity</strong><small>Check your shipment status online</small></div></div>
-        <div class="trust-item"><span class="trust-icon">◇</span><div><strong>Reliable service mindset</strong><small>Care at every step of the journey</small></div></div>
-        <div class="trust-item"><span class="trust-icon">✦</span><div><strong>Customer-first support</strong><small>We're here when you need us</small></div></div>
-      </div>
-    </div>
+<section id="track" class="section">
+ <div class="section-head"><div><div class="eyebrow">Shipment visibility</div><h2>Track your parcel</h2><p>Enter your AWB number to check the latest shipment status.</p></div></div>
+ <div class="card"><div class="track-card"><div class="field" style="margin:0"><label>AWB / TRACKING NUMBER</label><input id="trackAwb" placeholder="e.g. RNX123456789"></div><button class="btn" id="trackBtn" onclick="trackShipment()">Track Shipment →</button></div><div id="trackResult"></div></div>
+</section>
 
-    <section class="section tracking-section" id="tracking">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Shipment Tracking</span>
-          <h2>Where is your parcel?</h2>
-          <p class="section-copy">Enter the AWB number shared with you to view the latest available shipment update.</p>
-        </div>
-        <div class="tracking-card">
-          <h3 style="margin-bottom:5px">Track your shipment</h3>
-          <p style="color:var(--muted);font-size:.88rem;margin-bottom:0">Use your Air Waybill (AWB) number. Tracking information is retrieved securely from ROUTNEXA's shipment tracking service.</p>
-          <form class="tracking-form" id="trackingForm" novalidate>
-            <div class="field">
-              <label for="awbInput">AWB / Tracking Number</label>
-              <input id="awbInput" name="awb" type="text" placeholder="e.g. RNX123456789" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" required>
-            </div>
-            <button class="btn" id="trackButton" type="submit">Track Now <span aria-hidden="true">→</span></button>
-          </form>
-          <p class="form-hint">Please enter the complete AWB number without extra spaces.</p>
-          <div class="tracking-result" id="trackingResult" aria-live="polite" aria-atomic="true"></div>
-        </div>
-      </div>
-    </section>
+<section id="services" class="section"><div class="section-head"><div><div class="eyebrow">Built for growing businesses</div><h2>Everything you need to ship</h2><p>Simple tools for your everyday courier workflow.</p></div></div>
+ <div class="grid">
+  <div class="card feature"><div class="feature-icon">📦</div><h3>Shipment Booking</h3><p>Enter sender, receiver and parcel details to create a shipment booking.</p></div>
+  <div class="card feature"><div class="feature-icon">🧭</div><h3>AWB Tracking</h3><p>Look up shipment progress using your unique airway bill number.</p></div>
+  <div class="card feature"><div class="feature-icon">📊</div><h3>Seller Dashboard</h3><p>View your orders, check shipment statuses and manage your account.</p></div>
+ </div>
+</section>
 
-    <section class="section" id="services">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">What We Do</span>
-          <h2>Logistics made simpler</h2>
-          <p class="section-copy">Practical courier and delivery support designed around the needs of individuals and businesses.</p>
-        </div>
-        <div class="service-grid">
-          <article class="service-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></div><h3>Courier Delivery</h3><p>Convenient parcel movement for everyday personal and business shipping needs.</p></article>
-          <article class="service-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5"/></svg></div><h3>Parcel Handling</h3><p>Careful handling and clear shipment updates from booking through delivery.</p></article>
-          <article class="service-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 7v4l3 2"/></svg></div><h3>Live Status Updates</h3><p>Check the latest status available for your shipment using its AWB number.</p></article>
-        </div>
-      </div>
-    </section>
+<section id="how" class="section"><div class="section-head"><div><div class="eyebrow">Three simple steps</div><h2>How ROUTNEXA works</h2></div></div>
+ <div class="how"><div class="card"><div class="how-num">01 / ACCOUNT</div><h3>Create your account</h3><p>Register as a seller or log in to your existing account.</p></div><div class="card"><div class="how-num">02 / BOOK</div><h3>Book a shipment</h3><p>Add pickup, delivery and parcel details in the booking form.</p></div><div class="card"><div class="how-num">03 / TRACK</div><h3>Follow your parcel</h3><p>Find your AWB in My Orders and use it to track your shipment.</p></div></div>
+</section>
 
-    <section class="section why-section" id="why-us">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">The ROUTNEXA Difference</span>
-          <h2>Why choose ROUTNEXA?</h2>
-          <p class="section-copy">A straightforward approach to shipping, with a focus on responsibility, transparency and support.</p>
-        </div>
-        <div class="benefit-grid">
-          <article class="benefit-card"><div class="card-icon">✓</div><h3>Responsible handling</h3><p>Every parcel deserves attention. We put care and responsibility at the centre of the experience.</p></article>
-          <article class="benefit-card"><div class="card-icon">⌖</div><h3>Shipment visibility</h3><p>Use your AWB number to view the shipment status returned by our tracking service.</p></article>
-          <article class="benefit-card"><div class="card-icon">♡</div><h3>Customer focused</h3><p>We aim to make shipping communication simple, helpful and easy to understand.</p></article>
-        </div>
-      </div>
-    </section>
+<section id="account" class="section">
+ <div class="section-head"><div><div class="eyebrow">Seller workspace</div><h2>Login or create your account</h2><p>Access your personal shipment dashboard.</p></div></div>
+ <div id="authArea" class="auth-area">
+  <div id="loginCard" class="card auth-card"><h3>Welcome back</h3><p class="muted small">Login to your ROUTNEXA seller account.</p><div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="email"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password"></div><button class="btn" style="width:100%" onclick="login()">Login to Dashboard →</button><p class="small muted">New seller? <a href="#account" style="color:var(--orange)" onclick="switchAuth('signup')">Create an account</a></p></div>
+  <div id="signupCard" class="card auth-card"><h3>Join ROUTNEXA</h3><p class="muted small">Create your seller account in a few steps.</p><div class="field"><label>Full name</label><input id="signupName" placeholder="Your full name" autocomplete="name"></div><div class="field"><label>Email address</label><input id="signupEmail" type="email" placeholder="name@example.com" autocomplete="email"></div><div class="field"><label>Create password</label><input id="signupPassword" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password"></div><button class="btn" style="width:100%" onclick="signup()">Create Account →</button><p class="small muted">Already registered? <a href="#account" style="color:var(--orange)" onclick="switchAuth('login')">Login here</a></p></div>
+ </div>
+</section>
 
-    <section class="section" id="how-it-works">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Simple Process</span>
-          <h2>How it works</h2>
-          <p class="section-copy">Follow the key stages of a typical shipment journey.</p>
-        </div>
-        <div class="how-grid">
-          <article class="how-step"><h3>Book your shipment</h3><p>Arrange your parcel booking and receive an AWB tracking number.</p></article>
-          <article class="how-step"><h3>Parcel pickup</h3><p>Your shipment moves to the next stage after pickup is recorded.</p></article>
-          <article class="how-step"><h3>In transit</h3><p>Follow the latest available progress using the online tracking tool.</p></article>
-          <article class="how-step"><h3>Delivered</h3><p>Once delivery is confirmed in the tracking system, the status is updated.</p></article>
-        </div>
-      </div>
-    </section>
+<section id="workspace" class="dashboard hidden">
+ <div class="section-head"><div><div class="eyebrow">Seller workspace</div><h2>My Dashboard</h2><p>Welcome back. Here's your shipment overview.</p></div><button class="btn ghost" onclick="refreshOrders()">↻ Refresh</button></div>
+ <div class="stats">
+  <div class="card stat-card"><span class="stat-icon">▣</span><div class="stat-label">Total shipments</div><div class="stat-value" id="statTotal">0</div></div>
+  <div class="card stat-card"><span class="stat-icon">◷</span><div class="stat-label">In progress</div><div class="stat-value" id="statActive">0</div></div>
+  <div class="card stat-card"><span class="stat-icon">✓</span><div class="stat-label">Delivered</div><div class="stat-value" id="statDelivered">0</div></div>
+  <div class="card stat-card"><span class="stat-icon">!</span><div class="stat-label">Other / pending</div><div class="stat-value" id="statOther">0</div></div>
+ </div>
+ <div class="tabs"><button class="tab active" data-tab="dashPanel" onclick="showPanel('dashPanel',this)">Overview</button><button class="tab" data-tab="bookingPanel" onclick="showPanel('bookingPanel',this)">＋ New Booking</button><button class="tab" data-tab="ordersPanel" onclick="showPanel('ordersPanel',this)">My Orders</button><button class="tab" data-tab="profilePanel" onclick="showPanel('profilePanel',this)">My Profile</button><button class="tab" data-tab="adminPanel" onclick="showPanel('adminPanel',this)">Admin</button></div>
+ <div id="dashPanel" class="panel"><div class="two-col"><div class="card"><h3>Quick actions</h3><p class="muted small">Manage your shipping activity.</p><button class="btn" onclick="showPanel('bookingPanel',document.querySelector('[data-tab=bookingPanel]'))">＋ Book a Shipment</button> <button class="btn subtle" onclick="showPanel('ordersPanel',document.querySelector('[data-tab=ordersPanel]'))">View My Orders</button></div><div class="card"><h3>Getting started</h3><p class="muted small">Create a booking, then use the AWB number shown in My Orders to track it from the tracking section above.</p><span class="pill good">Seller account active</span></div></div><div class="card"><h3>Recent shipments</h3><div id="recentOrders" class="muted small">Loading your shipments...</div></div></div>
+ <div id="bookingPanel" class="panel hidden"><div class="card"><h3>Book a new shipment</h3><p class="muted small">Fill in the parcel details. Fields marked * are required.</p>
+  <form id="bookingForm" onsubmit="createBooking(event)">
+   <h4>Sender details</h4><div class="row"><div class="field"><label>Sender name *</label><input id="senderName" required></div><div class="field"><label>Sender phone *</label><input id="senderPhone" required type="tel"></div></div><div class="field"><label>Pickup address *</label><textarea id="pickupAddress" required></textarea></div>
+   <h4>Receiver details</h4><div class="row"><div class="field"><label>Receiver name *</label><input id="receiverName" required></div><div class="field"><label>Receiver phone *</label><input id="receiverPhone" required type="tel"></div></div><div class="field"><label>Delivery address *</label><textarea id="deliveryAddress" required></textarea></div>
+   <h4>Parcel information</h4><div class="row"><div class="field"><label>Weight (kg) *</label><input id="weight" type="number" min="0.1" step="0.1" required></div><div class="field"><label>Parcel type</label><select id="parcelType"><option value="Parcel">Parcel</option><option value="Document">Document</option><option value="Fragile">Fragile</option><option value="Other">Other</option></select></div></div>
+   <button class="btn" id="bookingSubmit" type="submit">Submit Booking →</button>
+  </form><div id="bookingMessage"></div></div></div>
+ <div id="ordersPanel" class="panel hidden"><div class="card"><div class="section-head"><div><h3>My Orders</h3><p class="small muted">Your shipment booking history.</p></div><button class="btn subtle small" onclick="loadOrders()">Refresh orders</button></div><div id="ordersList" class="muted">Loading...</div></div></div>
+ <div id="profilePanel" class="panel hidden"><div class="card" style="max-width:650px"><h3>My Profile</h3><div class="field"><label>Account email</label><input id="profileEmail" disabled></div><div class="field"><label>Full name</label><input id="profileName" placeholder="Your name"></div><button class="btn" onclick="saveProfile()">Save Profile</button><div id="profileMessage"></div></div></div>
+ <div id="adminPanel" class="panel hidden"><div class="card"><h3>Admin Console</h3><p class="small muted">Restricted to the configured admin email. Database-level Row Level Security is required for secure admin access.</p><div id="adminContent" class="muted small">Checking access...</div></div></div>
+</section>
 
-    <section class="section contact-section" id="contact">
-      <div class="container">
-        <div class="contact-box">
-          <div>
-            <span class="eyebrow">Get in Touch</span>
-            <h2>Let's move things forward.</h2>
-            <p>Have a question about a shipment or need help? Contact the ROUTNEXA team using the details below.</p>
-            <div class="contact-list">
-              <a class="contact-link" href="tel:8755503794"><span class="card-icon">☎</span><span><small style="display:block;color:var(--muted)">Call us</small>8755503794</span></a>
-              <a class="contact-link" href="mailto:routnexa@gmail.com"><span class="card-icon">✉</span><span><small style="display:block;color:var(--muted)">Email us</small>routnexa@gmail.com</span></a>
-              <a class="contact-link" href="https://deep20059.github.io/routnexa/" target="_blank" rel="noopener noreferrer"><span class="card-icon">⌘</span><span><small style="display:block;color:var(--muted)">Visit website</small>deep20059.github.io/routnexa</span></a>
-            </div>
-          </div>
-          <div class="contact-note">
-            <strong>Need help with a shipment?</strong>
-            <p>Keep your AWB number handy when contacting support so the team can identify the shipment you are asking about.</p>
-            <a class="btn" href="mailto:routnexa@gmail.com?subject=ROUTNEXA%20Shipment%20Enquiry">Email ROUTNEXA <span aria-hidden="true">→</span></a>
-            <p style="font-size:.74rem;margin:16px 0 0;color:#8295aa">This website does not submit contact messages to a server. Use the email link to contact ROUTNEXA directly.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+<section id="contact" class="section"><div class="card contact"><div><div class="eyebrow">Need help?</div><h2 style="margin:7px 0">Let's get your parcel moving.</h2><div class="muted small">Contact the ROUTNEXA team for assistance.</div><div class="muted small" style="margin-top:8px">☎ 8755503794 &nbsp; · &nbsp; ✉ routnexa@gmail.com</div></div><a class="btn" href="mailto:routnexa@gmail.com">Contact ROUTNEXA →</a></div></section>
+</main>
+<footer class="footer"><div class="shell footer-inner"><div><b style="color:#fff">ROUTNEXA</b> · Your Parcel, Our Responsibility.</div><div>© <span id="year"></span> ROUTNEXA. All rights reserved.</div></div></footer>
 
-  <footer>
-    <div class="container">
-      <div class="footer-main">
-        <div>
-          <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">R</span><span>ROUT<b>NEXA</b></span></a>
-          <p>Your Parcel, Our Responsibility.</p>
-        </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="#home">Home</a><a href="#tracking">Track Shipment</a><a href="#services">Services</a><a href="#contact">Contact</a>
-        </nav>
-      </div>
-      <div class="copyright">© <span id="year"></span> ROUTNEXA. All rights reserved.</div>
-    </div>
-  </footer>
+<script>
+/* ROUTNEXA Supabase connection */
+const SUPABASE_URL = "https://adcoisgucalhidfqhrkr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_9a2l8Hky2gvD1Byb-X0H2w_QbgQ7_G4";
+const ADMIN_EMAILS = ["routnexa@gmail.com"]; // Update if your admin email is different.
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+let orderCache = [];
 
-  <script>
-    "use strict";
-
-    // Public Supabase project URL and publishable key. Never place a service_role key in frontend code.
-    const SUPABASE_URL = "https://adcoisgucalhidfqhrkr.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9a2l8Hky2gvD1Byb-X0H2w_QbgQ7_G4";
-    const TRACKING_RPC_URL = SUPABASE_URL + "/rest/v1/rpc/track_shipment";
-
-    const trackingForm = document.getElementById("trackingForm");
-    const awbInput = document.getElementById("awbInput");
-    const trackButton = document.getElementById("trackButton");
-    const trackingResult = document.getElementById("trackingResult");
-    const menuToggle = document.getElementById("menuToggle");
-    const navLinks = document.getElementById("navLinks");
-
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    menuToggle.addEventListener("click", function () {
-      const isOpen = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-      menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
-    });
-
-    navLinks.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        navLinks.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Open navigation menu");
-      });
-    });
-
-    function escapeHTML(value) {
-      return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
-        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char];
-      });
-    }
-
-    function formatDate(value) {
-      if (!value) return "Not available";
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return "Not available";
-      return new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit", month: "short", year: "numeric",
-        hour: "2-digit", minute: "2-digit"
-      }).format(date);
-    }
-
-    function normalizeStatus(value) {
-      const status = String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
-      const mapping = {
-        booked: { index: 0, label: "Order Booked" },
-        pending: { index: 0, label: "Order Booked" },
-        picked_up: { index: 1, label: "Shipment Picked Up" },
-        in_transit: { index: 2, label: "In Transit" },
-        delivered: { index: 3, label: "Delivered" }
-      };
-      return mapping[status] || null;
-    }
-
-    function renderMessage(message, type) {
-      trackingResult.innerHTML = '<div class="notice ' + type + '">' + escapeHTML(message) + '</div>';
-    }
-
-    function renderTracking(shipment, searchedAwb) {
-      const statusInfo = normalizeStatus(shipment.status);
-      if (!statusInfo) {
-        renderMessage("We found a record for this AWB, but its current status is not recognized. Please contact ROUTNEXA support for clarification.", "info");
-        return;
-      }
-
-      const steps = [
-        { title: "Order Booked", date: shipment.created_at },
-        { title: "Shipment Picked Up", date: shipment.picked_up_at },
-        { title: "In Transit", date: null },
-        { title: "Delivered", date: shipment.delivered_at }
-      ];
-
-      const progressWidth = statusInfo.index === 0 ? 0 : (statusInfo.index / 3) * 100;
-      const stepHTML = steps.map(function (step, index) {
-        const done = index <= statusInfo.index;
-        const current = index === statusInfo.index;
-        const dateLabel = index === 0 ? shipment.created_at :
-          index === 1 ? shipment.picked_up_at :
-          index === 3 ? shipment.delivered_at : null;
-        return '<div class="step' + (done ? ' done' : '') + (current ? ' current' : '') + '">' +
-          '<div class="step-dot">' + (done && !current ? '✓' : String(index + 1)) + '</div>' +
-          '<strong>' + step.title + '</strong>' +
-          '<small>' + (dateLabel ? escapeHTML(formatDate(dateLabel)) : (current ? 'Current stage' : 'Pending')) + '</small>' +
-          '</div>';
-      }).join("");
-
-      const awb = shipment.awb_number || searchedAwb;
-      trackingResult.innerHTML =
-        '<div class="result-panel">' +
-          '<div class="result-top"><div><small>TRACKING NUMBER</small><strong>' + escapeHTML(awb) + '</strong></div>' +
-          '<span class="status-pill"><span aria-hidden="true">●</span>' + escapeHTML(statusInfo.label) + '</span></div>' +
-          '<div class="details-grid">' +
-            '<div class="detail"><small>Booking date</small><strong>' + escapeHTML(formatDate(shipment.created_at)) + '</strong></div>' +
-            '<div class="detail"><small>Pickup date</small><strong>' + escapeHTML(formatDate(shipment.picked_up_at)) + '</strong></div>' +
-            '<div class="detail"><small>Last updated</small><strong>' + escapeHTML(formatDate(shipment.updated_at)) + '</strong></div>' +
-            '<div class="detail"><small>Delivery date</small><strong>' + escapeHTML(formatDate(shipment.delivered_at)) + '</strong></div>' +
-          '</div>' +
-          '<div class="timeline-wrap"><div class="timeline">' +
-            '<div class="timeline-progress" style="width:calc(' + progressWidth + '% * .75)"></div>' +
-            stepHTML +
-          '</div></div>' +
-        '</div>' +
-        '<div class="notice success" style="margin-top:12px">Tracking information loaded from the ROUTNEXA shipment service.</div>';
-    }
-
-    async function trackShipment(awb) {
-      trackButton.disabled = true;
-      trackButton.style.opacity = ".7";
-      trackButton.innerHTML = '<span class="spinner" style="width:17px;height:17px;border-width:2px"></span> Tracking...';
-      trackingResult.innerHTML = '<div class="loading"><span class="spinner" aria-hidden="true"></span><span>Fetching the latest shipment update...</span></div>';
-
-      try {
-        const response = await fetch(TRACKING_RPC_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
-          },
-          body: JSON.stringify({ p_awb: awb })
-        });
-
-        if (response.status === 404) {
-          renderMessage("No shipment was found for this AWB number. Please check the number and try again.", "info");
-          return;
-        }
-
-        const responseText = await response.text();
-        let data = null;
-        if (responseText) {
-          try { data = JSON.parse(responseText); }
-          catch (parseError) { throw new Error("The tracking service returned an unexpected response. Please try again later."); }
-        }
-
-        if (!response.ok) {
-          if (response.status === 400 || response.status === 422) {
-            renderMessage("This AWB number could not be processed. Please check it and try again.", "error");
-            return;
-          }
-          if (response.status === 401 || response.status === 403) {
-            throw new Error("Tracking service authorization failed. Please contact ROUTNEXA support.");
-          }
-          throw new Error("Unable to retrieve tracking information right now. Please try again later.");
-        }
-
-        // The RPC may return a single row object or an array of rows.
-        const shipment = Array.isArray(data) ? data[0] : data;
-        if (!shipment || typeof shipment !== "object" || !shipment.awb_number) {
-          renderMessage("No shipment was found for this AWB number. Please verify the number and try again.", "info");
-          return;
-        }
-
-        renderTracking(shipment, awb);
-      } catch (error) {
-        console.error("ROUTNEXA tracking request failed:", error);
-        renderMessage(error && error.message ? error.message : "A network error occurred. Please check your connection and try again.", "error");
-      } finally {
-        trackButton.disabled = false;
-        trackButton.style.opacity = "1";
-        trackButton.innerHTML = 'Track Now <span aria-hidden="true">→</span>';
-      }
-    }
-
-    trackingForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const awb = awbInput.value.trim();
-      if (!awb) {
-        renderMessage("Please enter your AWB / tracking number.", "error");
-        awbInput.focus();
-        return;
-      }
-      if (awb.length > 80) {
-        renderMessage("Please enter a valid AWB number.", "error");
-        awbInput.focus();
-        return;
-      }
-      trackShipment(awb);
-    });
-  </script>
+function el(id){return document.getElementById(id)}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function note(id,msg,bad=false){const node=el(id);if(node)node.innerHTML='<div class="notice '+(bad?'error':'')+'">'+esc(msg)+'</div>'}
+function scrollAuth(which){el('account').scrollIntoView({behavior:'smooth'});switchAuth(which)}
+function switchAuth(which){el('loginCard').classList.toggle('hidden',which==='signup');el('signupCard').classList.toggle('hidden',which==='login')}
+function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));el(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='ordersPanel')loadOrders();if(id==='adminPanel')loadAdmin()}
+async function signup(){const name=el('signupName').value.trim(),email=el('signupEmail').value.trim(),password=el('signupPassword').value;if(!name||!email||password.length<6)return alert('Please enter your name, valid email and password of at least 6 characters.');const b=el('signupCard').querySelector('button');b.disabled=true;b.textContent='Creating account...';try{const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;if(data.session){await startApp(data.user)}else alert('Account created. Please check your email for confirmation, then log in.')}catch(e){alert('Sign up failed: '+e.message)}finally{b.disabled=false;b.textContent='Create Account →'}}
+async function login(){const email=el('loginEmail').value.trim(),password=el('loginPassword').value;if(!email||!password)return alert('Please enter email and password.');const b=el('loginCard').querySelector('button');b.disabled=true;b.textContent='Signing in...';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await startApp(data.user)}catch(e){alert('Login failed: '+e.message)}finally{b.disabled=false;b.textContent='Login to Dashboard →'}}
+async function logout(){await db.auth.signOut();currentUser=null;el('workspace').classList.add('hidden');el('authArea').classList.remove('hidden');el('loginTop').classList.remove('hidden');el('signupTop').classList.remove('hidden');el('logoutTop').classList.add('hidden');el('userLabel').classList.add('hidden');el('account').classList.remove('hidden');scrollAuth('login')}
+async function startApp(user){currentUser=user;el('authArea').classList.add('hidden');el('account').classList.add('hidden');el('workspace').classList.remove('hidden');el('loginTop').classList.add('hidden');el('signupTop').classList.add('hidden');el('logoutTop').classList.remove('hidden');el('userLabel').classList.remove('hidden');el('userLabel').textContent=user.email||'Seller';el('profileEmail').value=user.email||'';el('profileName').value=user.user_metadata?.full_name||'';showPanel('dashPanel',document.querySelector('[data-tab=dashPanel]'));await loadOrders()}
+async function trackShipment(){const awb=el('trackAwb').value.trim();if(!awb){el('trackResult').innerHTML='<div class="notice error">Enter your AWB number first.</div>';return}const b=el('trackBtn');b.disabled=true;b.innerHTML='<span class="spinner"></span> Tracking...';el('trackResult').innerHTML='<p class="muted small">Checking shipment details...</p>';try{const {data,error}=await db.rpc('track_shipment',{p_awb:awb});if(error)throw error;if(!data||Array.isArray(data)&&data.length===0){el('trackResult').innerHTML='<div class="notice error">No shipment found for this AWB. Please check the number and try again.</div>';return}let obj=Array.isArray(data)?data[0]:data;let status=obj.status||'Status unavailable';el('trackResult').innerHTML=`<div class="order"><div class="order-top"><div><div class="small muted">TRACKING NUMBER</div><b>${esc(awb)}</b></div><span class="pill ${String(status).toLowerCase()==='delivered'?'good':'warn'}">${esc(status)}</span></div><div class="order-meta">${esc(obj.message||obj.current_location||obj.location||'Latest shipment information')}</div><div class="steps"><div class="step done">● Booked</div><div class="step ${['picked_up','in_transit','delivered'].includes(String(status).toLowerCase())?'done':''}">● Picked up</div><div class="step ${['in_transit','delivered'].includes(String(status).toLowerCase())?'done':''}">● In transit</div><div class="step ${String(status).toLowerCase()==='delivered'?'done':''}">● Delivered</div></div></div>`}catch(e){el('trackResult').innerHTML='<div class="notice error">Tracking could not be completed: '+esc(e.message)+'</div>'}finally{b.disabled=false;b.textContent='Track Shipment →'}}
+async function loadOrders(){if(!currentUser)return;el('ordersList').innerHTML='<p class="muted small">Loading your shipments...</p>';const {data,error}=await db.from('shipments').select('*').eq('seller_id',currentUser.id).order('created_at',{ascending:false});if(error){el('ordersList').innerHTML='<div class="notice error">Could not load orders: '+esc(error.message)+'</div>';return}orderCache=data||[];renderOrders();updateStats()}
+function renderOrders(){const list=el('ordersList'),recent=el('recentOrders');if(!orderCache.length){list.innerHTML='<div class="empty">📦<br><b>No shipments yet</b><br><span class="small">Your new bookings will appear here.</span></div>';recent.innerHTML='No recent shipments yet.';return}const html=orderCache.map(o=>`<div class="order"><div class="order-top"><div><div class="small muted">AWB NUMBER</div><b>${esc(o.awb_number||'AWB pending')}</b></div><span class="pill ${String(o.status).toLowerCase()==='delivered'?'good':'warn'}">${esc(o.status||'booked')}</span></div><div class="order-meta">Receiver: ${esc(o.receiver_name||o.consignee_name||'—')} · ${esc(o.receiver_phone||'')}</div><div class="order-meta">Delivery: ${esc(o.delivery_address||'—')}</div><div style="margin-top:10px"><button class="btn subtle small" onclick="useAwb('${esc(o.awb_number||'')}')">Track this shipment</button></div></div>`).join('');list.innerHTML=html;recent.innerHTML=orderCache.slice(0,3).map(o=>`<div class="order"><b>${esc(o.awb_number||'AWB pending')}</b> <span class="pill">${esc(o.status||'booked')}</span><div class="order-meta">Receiver: ${esc(o.receiver_name||'—')}</div></div>`).join('')}
+function updateStats(){const total=orderCache.length,del=orderCache.filter(o=>String(o.status).toLowerCase()==='delivered').length,active=orderCache.filter(o=>['picked_up','in_transit'].includes(String(o.status).toLowerCase())).length;el('statTotal').textContent=total;el('statDelivered').textContent=del;el('statActive').textContent=active;el('statOther').textContent=total-del-active}
+function useAwb(awb){if(!awb)return;el('trackAwb').value=awb;el('track').scrollIntoView({behavior:'smooth'});trackShipment()}
+async function refreshOrders(){await loadOrders()}
+function val(id){return el(id).value.trim()}
+async function createBooking(event){event.preventDefault();if(!currentUser)return;const b=el('bookingSubmit');b.disabled=true;b.textContent='Submitting...';note('bookingMessage','Saving your booking...');const payload={seller_id:currentUser.id,status:'booked',sender_name:val('senderName'),sender_phone:val('senderPhone'),pickup_address:val('pickupAddress'),receiver_name:val('receiverName'),receiver_phone:val('receiverPhone'),delivery_address:val('deliveryAddress'),weight:Number(val('weight')),parcel_type:val('parcelType')};try{const {data,error}=await db.from('shipments').insert(payload).select('*').single();if(error)throw error;note('bookingMessage','Booking saved! AWB: '+(data.awb_number||'AWB pending — check My Orders.'));el('bookingForm').reset();await loadOrders()}catch(e){note('bookingMessage','Booking failed: '+e.message+'. Your existing shipments table may have different required fields or a booking RPC. Share this exact error so the form can be matched to your database.',true)}finally{b.disabled=false;b.textContent='Submit Booking →'}}
+async function saveProfile(){const {error}=await db.auth.updateUser({data:{full_name:val('profileName')}});if(error)note('profileMessage',error.message,true);else note('profileMessage','Profile updated successfully.')}
+async function loadAdmin(){const box=el('adminContent');if(!currentUser)return;if(!ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase())){box.innerHTML='<div class="notice error">Access denied. This account is not configured as an admin.</div>';return}const {data,error}=await db.from('shipments').select('*').order('created_at',{ascending:false}).limit(100);if(error){box.innerHTML='<div class="notice error">Admin data could not load: '+esc(error.message)+'. Secure admin access must also be configured in Supabase RLS policies.</div>';return}box.innerHTML='<p>Latest shipments: <b>'+data.length+'</b></p><div class="table-wrap"><table><thead><tr><th>AWB</th><th>Seller ID</th><th>Status</th><th>Receiver</th></tr></thead><tbody>'+data.map(o=>`<tr><td>${esc(o.awb_number||'—')}</td><td>${esc(o.seller_id||'—')}</td><td>${esc(o.status||'—')}</td><td>${esc(o.receiver_name||'—')}</td></tr>`).join('')+'</tbody></table></div>'}
+el('year').textContent=new Date().getFullYear();
+db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session.user)});
+db.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser)startApp(session.user);if(!session&&currentUser){currentUser=null;el('workspace').classList.add('hidden');el('authArea').classList.remove('hidden');el('account').classList.remove('hidden');el('loginTop').classList.remove('hidden');el('signupTop').classList.remove('hidden');el('logoutTop').classList.add('hidden');el('userLabel').classList.add('hidden')}});
+</script>
 </body>
 </html>
