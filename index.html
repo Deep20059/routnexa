@@ -776,7 +776,12 @@
     $('portalLoginForm').addEventListener('submit',async e=>{
       e.preventDefault();
       if(!supa){portalMsg('portalAlert','Login service did not load. Check internet and refresh the page.',true);return;}
-      $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in...');
+      // Read the currently selected portal at submit time, rather than relying only
+      // on a potentially stale variable after a cached page or restored session.
+      const activeChoice=document.querySelector('[data-role-choice].active');
+      const selectedRole=activeChoice?.dataset.roleChoice;
+      if(selectedRole && ['seller','rider','admin'].includes(selectedRole)) portalRole=selectedRole;
+      $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in to '+portalRole+' portal...');
       const {data,error}=await supa.auth.signInWithPassword({email:$('portalEmail').value.trim(),password:$('portalPassword').value});
       $('portalLoginButton').disabled=false;
       if(error){portalMsg('portalAlert',error.message,true);return;} await acceptPortalSession(data.user);
