@@ -478,7 +478,18 @@
               <button class="btn btn-secondary" type="submit" style="width:100%">Create Seller Account</button>
             </form>
           </div>
-          <p class="portal-note" style="margin-top:18px">Admin and rider accounts are created and authorized by the ROUTNEXA administrator. Seller signup does not grant admin or rider access.</p>
+          <div id="riderSignupArea" class="portal-hidden" style="margin-top:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.8rem"><span style="height:1px;background:var(--line);flex:1"></span>NEW RIDER APPLICATION<span style="height:1px;background:var(--line);flex:1"></span></div>
+            <form id="riderSignupForm">
+              <div class="portal-field"><label for="riderSignupName">Full name</label><input id="riderSignupName" required placeholder="Rider full name"></div>
+              <div class="portal-field"><label for="riderSignupPhone">Mobile number</label><input id="riderSignupPhone" type="tel" required placeholder="10-digit mobile number"></div>
+              <div class="portal-field"><label for="riderSignupEmail">Email address</label><input id="riderSignupEmail" type="email" required placeholder="rider@example.com"></div>
+              <div class="portal-field"><label for="riderSignupPassword">Password (minimum 6 characters)</label><input id="riderSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
+              <button class="btn btn-secondary" type="submit" style="width:100%">Apply as a Rider</button>
+            </form>
+            <p class="portal-note">Rider accounts require Admin approval before Rider Login and delivery assignment are enabled.</p>
+          </div>
+          <p class="portal-note" style="margin-top:18px">Admin access is restricted to authorized administrators. Rider registration creates a pending application and never grants Rider privileges automatically.</p>
         </div>
         <div id="portalDashboard" class="portal-card portal-hidden">
           <div class="portal-toolbar"><div><span class="eyebrow" id="portalRoleEyebrow">SELLER WORKSPACE</span><h3 id="portalWelcome" style="margin:5px 0">Welcome</h3><p class="portal-note" id="portalUserEmail"></p></div><button class="btn btn-secondary" type="button" onclick="portalLogout()">Logout</button></div>
@@ -710,8 +721,10 @@
       const help = $('portalAuthHelp');
       const loginButton = $('portalLoginButton');
       const signup = $('sellerSignupArea');
+      const riderSignup = $('riderSignupArea');
       const alertBox = $('portalAlert');
       if (!title || !help || !loginButton || !signup || !alertBox) return;
+      if (riderSignup) riderSignup.classList.toggle('portal-hidden', role !== 'rider');
       document.querySelectorAll('[data-role-choice]').forEach(b => b.classList.toggle('active', b.dataset.roleChoice === role));
       title.textContent = role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : 'Admin Login';
       help.textContent = role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : 'Sign in with your authorized ROUTNEXA administrator account.';
@@ -741,6 +754,7 @@
       $('portalAuthHelp').textContent=role==='seller'?'Sign in with your registered seller account.':role==='rider'?'Sign in with the rider account provided by ROUTNEXA admin.':'Sign in with your authorized ROUTNEXA administrator account.';
       $('portalLoginButton').textContent='Login to '+role.charAt(0).toUpperCase()+role.slice(1)+' Portal →';
       $('sellerSignupArea').classList.toggle('portal-hidden',role!=='seller');
+      $('riderSignupArea')?.classList.toggle('portal-hidden',role!=='rider');
       $('portalAlert').innerHTML='';
       if(portalUser) portalLogout();
     }
@@ -774,6 +788,16 @@
       if(error){portalMsg('portalAlert',error.message,true);return;}
       portalMsg('portalAlert',data.session?'Seller account created. You can now sign in.':'Account request submitted. Please confirm using the email link, then sign in.');
       $('portalSignupForm').reset();
+    });
+    $('riderSignupForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!supa){portalMsg('portalAlert','Registration service did not load. Check internet and refresh.',true);return;}
+      const name=$('riderSignupName').value.trim(),phone=$('riderSignupPhone').value.trim(),email=$('riderSignupEmail').value.trim(),password=$('riderSignupPassword').value;
+      if(password.length<6){portalMsg('portalAlert','Password must contain at least 6 characters.',true);return;}
+      const {data,error}=await supa.auth.signUp({email,password,options:{data:{full_name:name,phone:phone,requested_role:'rider'}}});
+      if(error){portalMsg('portalAlert',error.message,true);return;}
+      portalMsg('portalAlert',data.session?'Rider application submitted. Admin approval is required before Rider Login.':'Rider application submitted. Confirm the email link, then wait for Admin approval before Rider Login.');
+      $('riderSignupForm').reset();
     });
     async function portalLogout(){await supa.auth.signOut();portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');$('portalPassword').value='';$('portalAlert').innerHTML='';}
     function sellerTab(tab,button){['sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView'].forEach(id=>$(id).classList.add('portal-hidden'));const map={overview:'sellerOverview',newbooking:'sellerNewBooking',sellerorders:'sellerOrdersView',sellerprofile:'sellerProfileView'};$(map[tab]).classList.remove('portal-hidden');document.querySelectorAll('#sellerTabs .portal-tab').forEach(b=>b.classList.remove('active'));button.classList.add('active');if(tab==='sellerorders')loadSellerOrders();}
