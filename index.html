@@ -491,6 +491,16 @@
           </div>
           <p class="portal-note" style="margin-top:18px">Admin access is restricted to authorized administrators. Rider registration creates a pending application and never grants Rider privileges automatically.</p>
         </div>
+        <div id="passwordRecoveryCard" class="portal-card portal-hidden" style="margin-top:16px">
+          <h3>Set a New Password</h3>
+          <p class="portal-note">Your recovery link is verified. Create a new password for your ROUTNEXA account.</p>
+          <div id="passwordRecoveryAlert" aria-live="polite"></div>
+          <form id="passwordRecoveryForm">
+            <div class="portal-field"><label for="recoveryNewPassword">New password</label><input id="recoveryNewPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters"></div>
+            <div class="portal-field"><label for="recoveryConfirmPassword">Confirm new password</label><input id="recoveryConfirmPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="Enter the same password again"></div>
+            <button class="btn" id="recoverySaveButton" type="submit" style="width:100%">Update Password</button>
+          </form>
+        </div>
         <div id="portalDashboard" class="portal-card portal-hidden">
           <div class="portal-toolbar"><div><span class="eyebrow" id="portalRoleEyebrow">SELLER WORKSPACE</span><h3 id="portalWelcome" style="margin:5px 0">Welcome</h3><p class="portal-note" id="portalUserEmail"></p></div><button class="btn btn-secondary" type="button" onclick="portalLogout()">Logout</button></div>
           <div class="portal-tabs" id="sellerTabs"><button class="portal-tab active" onclick="sellerTab('overview',this)">Overview</button><button class="portal-tab" onclick="sellerTab('newbooking',this)">New Booking</button><button class="portal-tab" onclick="sellerTab('sellerorders',this)">My Orders</button><button class="portal-tab" onclick="sellerTab('sellerprofile',this)">Profile</button></div>
@@ -877,9 +887,36 @@
       if(error){alert('Could not update shipment status: '+error.message);return;}
       loadAdminOrders();
     }
+    function showPasswordRecovery(){
+      $('portalDashboard').classList.add('portal-hidden');
+      $('portalAuth').classList.add('portal-hidden');
+      $('passwordRecoveryCard').classList.remove('portal-hidden');
+      $('passwordRecoveryCard').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    $('passwordRecoveryForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const password=$('recoveryNewPassword').value;
+      const confirm=$('recoveryConfirmPassword').value;
+      if(password.length<6){portalMsg('passwordRecoveryAlert','Password must contain at least 6 characters.',true);return;}
+      if(password!==confirm){portalMsg('passwordRecoveryAlert','Passwords do not match.',true);return;}
+      $('recoverySaveButton').disabled=true;
+      portalMsg('passwordRecoveryAlert','Updating your password...');
+      const {error}=await supa.auth.updateUser({password});
+      $('recoverySaveButton').disabled=false;
+      if(error){portalMsg('passwordRecoveryAlert',error.message,true);return;}
+      $('passwordRecoveryForm').reset();
+      $('passwordRecoveryCard').classList.add('portal-hidden');
+      $('portalAuth').classList.remove('portal-hidden');
+      portalMsg('portalAlert','Password updated successfully. Please sign in with your new password.');
+      await supa.auth.signOut();
+      history.replaceState({},document.title,location.pathname+location.search);
+    });
     if(supa){
       supa.auth.getSession().then(({data})=>{if(data.session){portalRole=String(data.session.user.app_metadata?.role||'seller').toLowerCase();acceptPortalSession(data.session.user);}});
-      supa.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');}});
+      supa.auth.onAuthStateChange((event,session)=>{
+        if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
+        if(event==='SIGNED_OUT'){portalUser=null;$('portalDashboard').classList.add('portal-hidden');if($('passwordRecoveryCard').classList.contains('portal-hidden')) $('portalAuth').classList.remove('portal-hidden');}
+      });
     }
 
     // Expose portal actions for the visible portal buttons and inline dashboard controls.
