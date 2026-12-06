@@ -834,7 +834,7 @@
     async function loadRiderOrders(){
       if(!portalUser)return;
       const el=$('riderOrdersTable');el.textContent='Loading assigned deliveries...';
-      const {data,error}=await supa.from('shipments').select('*').eq('rider_id',portalUser.id).order('created_at',{ascending:false});
+      const {data,error}=await supa.from('shipments').select('*').or('rider_id.eq.'+portalUser.id+',pickup_rider_id.eq.'+portalUser.id).order('created_at',{ascending:false});
       if(error){el.textContent='Could not load assigned deliveries: '+error.message;return;}
       if(!data?.length){el.textContent='No deliveries assigned to your account yet.';return;}
       el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Address</th><th>Status</th><th>Update / Delivery OTP</th></tr></thead><tbody>'+data.map(o=>{
@@ -847,24 +847,42 @@
     async function riderUpdateStatus(id){
       const status=$('rider-status-'+id)?.value;
       if(!status)return;
+      if(String(status).toLowerCase()==='delivered'){
+        alert('Delivery OTP verification is required. Use Send OTP and Verify & Deliver.');
+        return;
+      }
       const {error}=await supa.rpc('rider_update_shipment_status',{p_shipment_id:id,p_new_status:status});
       if(error){alert('Status update failed: '+error.message);return;}
       await loadRiderOrders();
     }
+    async function riderFunctionErrorMessage(error,data){
+      if(data?.error)return data.error;
+      if(data?.message)return data.message;
+      if(error?.context && typeof error.context.json==='function'){
+        try{const body=await error.context.clone().json();if(body?.error)return body.error;if(body?.message)return body.message;}catch(_e){}
+      }
+      return error?.message||'Unknown Edge Function error. Check Supabase Edge Function Logs.';
+    }
     async function riderSendDeliveryOtp(id){
       const note=$('rider-otp-note-'+id);if(note)note.textContent='Sending OTP email...';
-      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'send',shipment_id:Number(id)}});
-      if(error||data?.error){if(note)note.textContent='OTP send failed: '+(data?.error||error.message);return;}
-      if(note)note.textContent='OTP email sent to customer. Ask them to check Inbox/Spam. Valid for 10 minutes.';
+      try{
+        if(!portalUser)throw new Error('Please login again. Rider session is missing.');
+        const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'send',shipment_id:Number(id)}});
+        if(error||data?.error){const message=await riderFunctionErrorMessage(error,data);if(note)note.textContent='OTP send failed: '+message;return;}
+        if(note)note.textContent='OTP email sent successfully. Ask customer to check Inbox/Spam. Valid for 10 minutes.';
+      }catch(e){if(note)note.textContent='OTP send failed: '+(e?.message||String(e));}
     }
     async function riderVerifyDeliveryOtp(id){
       const otp=$('rider-otp-'+id)?.value?.trim();const note=$('rider-otp-note-'+id);
       if(!/^\d{6}$/.test(otp||'')){if(note)note.textContent='Please enter the 6-digit customer OTP.';return;}
       if(note)note.textContent='Verifying OTP...';
-      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
-      if(error||data?.error){if(note)note.textContent='Verification failed: '+(data?.error||error.message);return;}
-      if(note)note.textContent='OTP verified. Shipment marked Delivered.';
-      await loadRiderOrders();
+      try{
+        if(!portalUser)throw new Error('Please login again. Rider session is missing.');
+        const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
+        if(error||data?.error){const message=await riderFunctionErrorMessage(error,data);if(note)note.textContent='Verification failed: '+message;return;}
+        if(note)note.textContent='OTP verified. Shipment marked Delivered.';
+        await loadRiderOrders();
+      }catch(e){if(note)note.textContent='Verification failed: '+(e?.message||String(e));}
     }
     window.riderUpdateStatus=riderUpdateStatus;window.riderSendDeliveryOtp=riderSendDeliveryOtp;window.riderVerifyDeliveryOtp=riderVerifyDeliveryOtp;
     async function refreshAdminPanel(){await Promise.all([loadRiderApplications(),loadApprovedRiders(),loadAdminOrders()]);}
