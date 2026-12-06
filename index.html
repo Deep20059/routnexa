@@ -469,6 +469,7 @@
             <div class="portal-field"><label for="portalPassword">Password</label><input id="portalPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></div>
             <button class="btn" id="portalLoginButton" type="submit" style="width:100%">Login to Seller Portal →</button>
           </form>
+          <p style="text-align:right;margin:10px 0 0"><button type="button" id="forgotPasswordButton" class="portal-link" style="background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Forgot Password?</button></p>
           <div id="sellerSignupArea">
             <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.8rem"><span style="height:1px;background:var(--line);flex:1"></span>NEW TO ROUTNEXA?<span style="height:1px;background:var(--line);flex:1"></span></div>
             <form id="portalSignupForm">
@@ -887,6 +888,17 @@
       if(error){alert('Could not update shipment status: '+error.message);return;}
       loadAdminOrders();
     }
+    $('forgotPasswordButton').addEventListener('click',async()=>{
+      const email=$('portalEmail').value.trim();
+      if(!email){portalMsg('portalAlert','Please enter your registered email address first.',true);$('portalEmail').focus();return;}
+      if(!supa){portalMsg('portalAlert','Password reset service did not load. Refresh and try again.',true);return;}
+      const btn=$('forgotPasswordButton');btn.disabled=true;
+      portalMsg('portalAlert','Sending password reset email...');
+      const {error}=await supa.auth.resetPasswordForEmail(email,{redirectTo:'https://deep20059.github.io/routnexa/'});
+      btn.disabled=false;
+      if(error){portalMsg('portalAlert','Could not send reset email: '+error.message,true);return;}
+      portalMsg('portalAlert','Password reset email sent. Open the link in your email to set a new password.');
+    });
     function showPasswordRecovery(){
       $('portalDashboard').classList.add('portal-hidden');
       $('portalAuth').classList.add('portal-hidden');
