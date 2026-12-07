@@ -488,11 +488,11 @@
               <div class="portal-field"><label for="riderSignupPassword">Password (minimum 6 characters)</label><input id="riderSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
               <button class="btn btn-secondary" type="submit" style="width:100%">Apply as a Rider</button>
             </form>
-            <div id="riderEmailOtpArea" class="portal-hidden" style="margin-top:16px">
-              <div class="portal-field"><label for="riderEmailOtp">8-digit email OTP</label><input id="riderEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter 8-digit OTP"></div>
+            <div id="riderEmailOtpArea" style="margin-top:16px">
+              <div class="portal-field"><label for="riderEmailOtp">8-digit email OTP</label><input id="riderEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Apply first, then enter OTP"></div>
               <button class="btn" id="verifyRiderEmailOtp" type="button" style="width:100%">Verify Email & Submit Application</button>
               <button class="portal-link" id="resendRiderEmailOtp" type="button" style="display:block;margin:12px auto 0;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer">Resend OTP</button>
-              <p class="portal-note">Enter the 8-digit code sent to your email. After verification, your application will wait for Admin approval.</p>
+              <p class="portal-note">First tap “Apply as a Rider”. After the email arrives, enter its 8-digit code here and tap Verify. Your application will then wait for Admin approval.</p>
             </div>
             <p class="portal-note">Use a NEW email address for each Rider application. Email verification is required, and Admin approval is required before Rider Login and delivery assignment are enabled.</p>
           </div>
@@ -844,13 +844,13 @@
         const savedRole=data.user?.user_metadata?.requested_role;
         if(savedRole!=='rider') throw new Error('Rider role was not confirmed. Please contact ROUTNEXA support.');
         if(data.session){
-          portalMsg('portalAlert','Email is verified. Your Rider application is submitted and is now Pending Admin Approval.');
+          $('riderEmailOtpArea').classList.add('portal-hidden');
+          portalMsg('portalAlert','Email is already verified. Your Rider application is submitted and is now Pending Admin Approval.');
           $('riderSignupForm').reset();
         }else{
           pendingRiderOtpEmail=email;
-          $('riderSignupForm').classList.add('portal-hidden');
           $('riderEmailOtpArea').classList.remove('portal-hidden');
-          portalMsg('portalAlert','An 8-digit verification code has been sent to '+email+'. Enter it below to verify your email.');
+          portalMsg('portalAlert','Verification email requested for '+email+'. Enter the 8-digit code in the OTP box shown below the Rider form.');
           $('riderEmailOtp').focus();
         }
       }catch(err){
@@ -859,6 +859,7 @@
         if(submitButton){submitButton.disabled=false;submitButton.textContent='Apply as a Rider';}
       }
     });
+    $('riderEmailOtp').addEventListener('input',()=>{ $('riderEmailOtp').value=$('riderEmailOtp').value.replace(/\D/g,'').slice(0,8); });
     $('verifyRiderEmailOtp').addEventListener('click',async()=>{
       const token=$('riderEmailOtp').value.trim();
       if(!pendingRiderOtpEmail){portalMsg('portalAlert','Please submit the Rider application first.',true);return;}
@@ -870,7 +871,6 @@
         const verifiedRole=data.user?.user_metadata?.requested_role;
         if(verifiedRole!=='rider') throw new Error('Email verified, but Rider application details were not found. Contact ROUTNEXA support.');
         $('riderEmailOtpArea').classList.add('portal-hidden');
-        $('riderSignupForm').classList.remove('portal-hidden');
         $('riderSignupForm').reset();$('riderEmailOtp').value='';pendingRiderOtpEmail='';
         portalMsg('portalAlert','Email verified successfully! Your Rider application is Pending Admin Approval. You can log in as a Rider only after Admin approval.');
       }catch(err){portalMsg('portalAlert','OTP verification failed: '+(err.message||'Check the code and try again.'),true);}
