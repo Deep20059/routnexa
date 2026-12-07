@@ -488,7 +488,7 @@
               <div class="portal-field"><label for="riderSignupPassword">Password (minimum 6 characters)</label><input id="riderSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
               <button class="btn btn-secondary" type="submit" style="width:100%">Apply as a Rider</button>
             </form>
-            <p class="portal-note">Rider accounts require Admin approval before Rider Login and delivery assignment are enabled.</p>
+            <p class="portal-note">Use a NEW email address for each Rider application. Confirm the email link, then wait for Admin approval before Rider Login and delivery assignment are enabled.</p>
           </div>
           <p class="portal-note" style="margin-top:18px">Admin access is restricted to authorized administrators. Rider registration creates a pending application and never grants Rider privileges automatically.</p>
         </div>
@@ -814,12 +814,47 @@
     $('riderSignupForm').addEventListener('submit',async e=>{
       e.preventDefault();
       if(!supa){portalMsg('portalAlert','Registration service did not load. Check internet and refresh.',true);return;}
-      const name=$('riderSignupName').value.trim(),phone=$('riderSignupPhone').value.trim(),email=$('riderSignupEmail').value.trim(),password=$('riderSignupPassword').value;
+      const name=$('riderSignupName').value.trim();
+      const phone=$('riderSignupPhone').value.trim();
+      const email=$('riderSignupEmail').value.trim().toLowerCase();
+      const password=$('riderSignupPassword').value;
+      if(!name || !phone || !email){portalMsg('portalAlert','Please fill in your name, mobile number and email.',true);return;}
+      if(!/^[0-9+()\\-\\s]{10,16}$/.test(phone)){portalMsg('portalAlert','Please enter a valid mobile number.',true);return;}
       if(password.length<6){portalMsg('portalAlert','Password must contain at least 6 characters.',true);return;}
-      const {data,error}=await supa.auth.signUp({email,password,options:{data:{full_name:name,phone:phone,requested_role:'rider'}}});
-      if(error){portalMsg('portalAlert',error.message,true);return;}
-      portalMsg('portalAlert',data.session?'Rider application submitted. Admin approval is required before Rider Login.':'Rider application submitted. Confirm the email link, then wait for Admin approval before Rider Login.');
-      $('riderSignupForm').reset();
+      const submitButton=$('riderSignupForm').querySelector('button[type="submit"]');
+      if(submitButton){submitButton.disabled=true;submitButton.textContent='Submitting application...';}
+      try{
+        const {data,error}=await supa.auth.signUp({
+          email,
+          password,
+          options:{
+            data:{
+              full_name:name,
+              phone:phone,
+              requested_role:'rider'
+            },
+            emailRedirectTo:window.location.origin+window.location.pathname
+          }
+        });
+        if(error) throw error;
+        if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
+          portalMsg('portalAlert','This email is already registered. Use a NEW email address for a new Rider application, or sign in to the existing account.',true);
+          return;
+        }
+        const savedRole=data.user?.user_metadata?.requested_role;
+        if(savedRole!=='rider'){
+          portalMsg('portalAlert','Signup returned, but Rider role was not confirmed. Please contact ROUTNEXA support before trying again.',true);
+          return;
+        }
+        portalMsg('portalAlert',data.session
+          ?'Rider application submitted. Please wait for Admin approval before Rider Login.'
+          :'Rider application submitted. Check your email and confirm the signup link. Then wait for Admin approval before Rider Login.');
+        $('riderSignupForm').reset();
+      }catch(err){
+        portalMsg('portalAlert','Rider signup failed: '+(err.message||'Please try again.'),true);
+      }finally{
+        if(submitButton){submitButton.disabled=false;submitButton.textContent='Apply as a Rider';}
+      }
     });
     async function portalLogout(){await supa.auth.signOut();portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');$('portalPassword').value='';$('portalAlert').innerHTML='';}
     function sellerTab(tab,button){['sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView'].forEach(id=>$(id).classList.add('portal-hidden'));const map={overview:'sellerOverview',newbooking:'sellerNewBooking',sellerorders:'sellerOrdersView',sellerprofile:'sellerProfileView'};$(map[tab]).classList.remove('portal-hidden');document.querySelectorAll('#sellerTabs .portal-tab').forEach(b=>b.classList.remove('active'));button.classList.add('active');if(tab==='sellerorders')loadSellerOrders();}
@@ -834,7 +869,7 @@
     async function loadRiderOrders(){
       if(!portalUser)return;
       const el=$('riderOrdersTable');el.textContent='Loading assigned deliveries...';
-      const {data,error}=await supa.from('shipments').select('*').or('rider_id.eq.'+portalUser.id+',pickup_rider_id.eq.'+portalUser.id).order('created_at',{ascending:false});
+      const {data,error}=await supa.from('shipments').select('*').eq('rider_id',portalUser.id).order('created_at',{ascending:false});
       if(error){el.textContent='Could not load assigned deliveries: '+error.message;return;}
       if(!data?.length){el.textContent='No deliveries assigned to your account yet.';return;}
       el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Address</th><th>Status</th><th>Update / Delivery OTP</th></tr></thead><tbody>'+data.map(o=>{
@@ -847,42 +882,24 @@
     async function riderUpdateStatus(id){
       const status=$('rider-status-'+id)?.value;
       if(!status)return;
-      if(String(status).toLowerCase()==='delivered'){
-        alert('Delivery OTP verification is required. Use Send OTP and Verify & Deliver.');
-        return;
-      }
       const {error}=await supa.rpc('rider_update_shipment_status',{p_shipment_id:id,p_new_status:status});
       if(error){alert('Status update failed: '+error.message);return;}
       await loadRiderOrders();
     }
-    async function riderFunctionErrorMessage(error,data){
-      if(data?.error)return data.error;
-      if(data?.message)return data.message;
-      if(error?.context && typeof error.context.json==='function'){
-        try{const body=await error.context.clone().json();if(body?.error)return body.error;if(body?.message)return body.message;}catch(_e){}
-      }
-      return error?.message||'Unknown Edge Function error. Check Supabase Edge Function Logs.';
-    }
     async function riderSendDeliveryOtp(id){
       const note=$('rider-otp-note-'+id);if(note)note.textContent='Sending OTP email...';
-      try{
-        if(!portalUser)throw new Error('Please login again. Rider session is missing.');
-        const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'send',shipment_id:Number(id)}});
-        if(error||data?.error){const message=await riderFunctionErrorMessage(error,data);if(note)note.textContent='OTP send failed: '+message;return;}
-        if(note)note.textContent='OTP email sent successfully. Ask customer to check Inbox/Spam. Valid for 10 minutes.';
-      }catch(e){if(note)note.textContent='OTP send failed: '+(e?.message||String(e));}
+      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'send',shipment_id:Number(id)}});
+      if(error||data?.error){if(note)note.textContent='OTP send failed: '+(data?.error||error.message);return;}
+      if(note)note.textContent='OTP email sent to customer. Ask them to check Inbox/Spam. Valid for 10 minutes.';
     }
     async function riderVerifyDeliveryOtp(id){
       const otp=$('rider-otp-'+id)?.value?.trim();const note=$('rider-otp-note-'+id);
       if(!/^\d{6}$/.test(otp||'')){if(note)note.textContent='Please enter the 6-digit customer OTP.';return;}
       if(note)note.textContent='Verifying OTP...';
-      try{
-        if(!portalUser)throw new Error('Please login again. Rider session is missing.');
-        const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
-        if(error||data?.error){const message=await riderFunctionErrorMessage(error,data);if(note)note.textContent='Verification failed: '+message;return;}
-        if(note)note.textContent='OTP verified. Shipment marked Delivered.';
-        await loadRiderOrders();
-      }catch(e){if(note)note.textContent='Verification failed: '+(e?.message||String(e));}
+      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
+      if(error||data?.error){if(note)note.textContent='Verification failed: '+(data?.error||error.message);return;}
+      if(note)note.textContent='OTP verified. Shipment marked Delivered.';
+      await loadRiderOrders();
     }
     window.riderUpdateStatus=riderUpdateStatus;window.riderSendDeliveryOtp=riderSendDeliveryOtp;window.riderVerifyDeliveryOtp=riderVerifyDeliveryOtp;
     async function refreshAdminPanel(){await Promise.all([loadRiderApplications(),loadApprovedRiders(),loadAdminOrders()]);}
