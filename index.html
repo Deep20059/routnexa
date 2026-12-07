@@ -488,7 +488,13 @@
               <div class="portal-field"><label for="riderSignupPassword">Password (minimum 6 characters)</label><input id="riderSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
               <button class="btn btn-secondary" type="submit" style="width:100%">Apply as a Rider</button>
             </form>
-            <p class="portal-note">Use a NEW email address for each Rider application. Confirm the email link, then wait for Admin approval before Rider Login and delivery assignment are enabled.</p>
+            <div id="riderEmailOtpArea" class="portal-hidden" style="margin-top:16px">
+              <div class="portal-field"><label for="riderEmailOtp">8-digit email OTP</label><input id="riderEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter 8-digit OTP"></div>
+              <button class="btn" id="verifyRiderEmailOtp" type="button" style="width:100%">Verify Email & Submit Application</button>
+              <button class="portal-link" id="resendRiderEmailOtp" type="button" style="display:block;margin:12px auto 0;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer">Resend OTP</button>
+              <p class="portal-note">Enter the 8-digit code sent to your email. After verification, your application will wait for Admin approval.</p>
+            </div>
+            <p class="portal-note">Use a NEW email address for each Rider application. Email verification is required, and Admin approval is required before Rider Login and delivery assignment are enabled.</p>
           </div>
           <p class="portal-note" style="margin-top:18px">Admin access is restricted to authorized administrators. Rider registration creates a pending application and never grants Rider privileges automatically.</p>
         </div>
@@ -811,6 +817,7 @@
       portalMsg('portalAlert',data.session?'Seller account created. You can now sign in.':'Account request submitted. Please confirm using the email link, then sign in.');
       $('portalSignupForm').reset();
     });
+    let pendingRiderOtpEmail='';
     $('riderSignupForm').addEventListener('submit',async e=>{
       e.preventDefault();
       if(!supa){portalMsg('portalAlert','Registration service did not load. Check internet and refresh.',true);return;}
@@ -819,22 +826,15 @@
       const email=$('riderSignupEmail').value.trim().toLowerCase();
       const password=$('riderSignupPassword').value;
       if(!name || !phone || !email){portalMsg('portalAlert','Please fill in your name, mobile number and email.',true);return;}
-      if(!/^[0-9+()\\-\\s]{10,16}$/.test(phone)){portalMsg('portalAlert','Please enter a valid mobile number.',true);return;}
+      if(!/^[0-9+()\-\s]{10,16}$/.test(phone)){portalMsg('portalAlert','Please enter a valid mobile number.',true);return;}
       if(password.length<6){portalMsg('portalAlert','Password must contain at least 6 characters.',true);return;}
       const submitButton=$('riderSignupForm').querySelector('button[type="submit"]');
-      if(submitButton){submitButton.disabled=true;submitButton.textContent='Submitting application...';}
+      if(submitButton){submitButton.disabled=true;submitButton.textContent='Creating application...';}
       try{
         const {data,error}=await supa.auth.signUp({
           email,
           password,
-          options:{
-            data:{
-              full_name:name,
-              phone:phone,
-              requested_role:'rider'
-            },
-            emailRedirectTo:window.location.origin+window.location.pathname
-          }
+          options:{data:{full_name:name,phone:phone,requested_role:'rider'},emailRedirectTo:window.location.origin+window.location.pathname}
         });
         if(error) throw error;
         if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
@@ -842,19 +842,49 @@
           return;
         }
         const savedRole=data.user?.user_metadata?.requested_role;
-        if(savedRole!=='rider'){
-          portalMsg('portalAlert','Signup returned, but Rider role was not confirmed. Please contact ROUTNEXA support before trying again.',true);
-          return;
+        if(savedRole!=='rider') throw new Error('Rider role was not confirmed. Please contact ROUTNEXA support.');
+        if(data.session){
+          portalMsg('portalAlert','Email is verified. Your Rider application is submitted and is now Pending Admin Approval.');
+          $('riderSignupForm').reset();
+        }else{
+          pendingRiderOtpEmail=email;
+          $('riderSignupForm').classList.add('portal-hidden');
+          $('riderEmailOtpArea').classList.remove('portal-hidden');
+          portalMsg('portalAlert','An 8-digit verification code has been sent to '+email+'. Enter it below to verify your email.');
+          $('riderEmailOtp').focus();
         }
-        portalMsg('portalAlert',data.session
-          ?'Rider application submitted. Please wait for Admin approval before Rider Login.'
-          :'Rider application submitted. Check your email and confirm the signup link. Then wait for Admin approval before Rider Login.');
-        $('riderSignupForm').reset();
       }catch(err){
         portalMsg('portalAlert','Rider signup failed: '+(err.message||'Please try again.'),true);
       }finally{
         if(submitButton){submitButton.disabled=false;submitButton.textContent='Apply as a Rider';}
       }
+    });
+    $('verifyRiderEmailOtp').addEventListener('click',async()=>{
+      const token=$('riderEmailOtp').value.trim();
+      if(!pendingRiderOtpEmail){portalMsg('portalAlert','Please submit the Rider application first.',true);return;}
+      if(!/^\d{8}$/.test(token)){portalMsg('portalAlert','Please enter the complete 8-digit email OTP.',true);return;}
+      const btn=$('verifyRiderEmailOtp');btn.disabled=true;btn.textContent='Verifying...';
+      try{
+        const {data,error}=await supa.auth.verifyOtp({email:pendingRiderOtpEmail,token,type:'signup'});
+        if(error) throw error;
+        const verifiedRole=data.user?.user_metadata?.requested_role;
+        if(verifiedRole!=='rider') throw new Error('Email verified, but Rider application details were not found. Contact ROUTNEXA support.');
+        $('riderEmailOtpArea').classList.add('portal-hidden');
+        $('riderSignupForm').classList.remove('portal-hidden');
+        $('riderSignupForm').reset();$('riderEmailOtp').value='';pendingRiderOtpEmail='';
+        portalMsg('portalAlert','Email verified successfully! Your Rider application is Pending Admin Approval. You can log in as a Rider only after Admin approval.');
+      }catch(err){portalMsg('portalAlert','OTP verification failed: '+(err.message||'Check the code and try again.'),true);}
+      finally{btn.disabled=false;btn.textContent='Verify Email & Submit Application';}
+    });
+    $('resendRiderEmailOtp').addEventListener('click',async()=>{
+      if(!pendingRiderOtpEmail){portalMsg('portalAlert','Please submit the Rider application first.',true);return;}
+      const btn=$('resendRiderEmailOtp');btn.disabled=true;btn.textContent='Sending...';
+      try{
+        const {error}=await supa.auth.resend({type:'signup',email:pendingRiderOtpEmail});
+        if(error) throw error;
+        portalMsg('portalAlert','A new verification email has been requested. Check Inbox and Spam.');
+      }catch(err){portalMsg('portalAlert','Could not resend OTP: '+(err.message||'Please try again.'),true);}
+      finally{btn.disabled=false;btn.textContent='Resend OTP';}
     });
     async function portalLogout(){await supa.auth.signOut();portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');$('portalPassword').value='';$('portalAlert').innerHTML='';}
     function sellerTab(tab,button){['sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView'].forEach(id=>$(id).classList.add('portal-hidden'));const map={overview:'sellerOverview',newbooking:'sellerNewBooking',sellerorders:'sellerOrdersView',sellerprofile:'sellerProfileView'};$(map[tab]).classList.remove('portal-hidden');document.querySelectorAll('#sellerTabs .portal-tab').forEach(b=>b.classList.remove('active'));button.classList.add('active');if(tab==='sellerorders')loadSellerOrders();}
