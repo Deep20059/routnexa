@@ -567,7 +567,7 @@
               <p class="portal-note" id="customerLocationUpdated"></p>
             </div>
           </div>
-          <div id="riderView" class="portal-view portal-hidden"><div class="portal-card" style="margin-bottom:16px"><h3>Live Rider Location</h3><p class="portal-note">Share your current GPS location so ROUTNEXA can assign nearby pickups more accurately. Location is shared only when you tap the button.</p><button class="btn" type="button" onclick="riderShareLocation()">📍 Share My Current Location</button><p class="portal-note" id="riderGpsNote"></p></div><div class="portal-toolbar"><h3>My Assigned Deliveries</h3><button class="btn btn-secondary" type="button" onclick="loadRiderOrders()">Refresh</button></div><p class="portal-note">Only shipments assigned to your rider account appear here.</p><div id="riderOrdersTable" class="portal-note">Loading assigned deliveries...</div></div>
+          <div id="riderView" class="portal-view portal-hidden"><div class="portal-card" style="margin-bottom:16px"><h3>My Earnings</h3><p class="portal-note">Road distance is measured from pickup GPS to delivery GPS using OSRM. Each started kilometre is counted for the fare slab. Routing: OSRM · Map data © OpenStreetMap contributors.</p><div class="portal-stat-grid"><div class="portal-stat">Today's earnings<strong id="riderTodayEarnings">₹0</strong></div><div class="portal-stat">Total earnings<strong id="riderTotalEarnings">₹0</strong></div><div class="portal-stat">Pending amount<strong id="riderPendingEarnings">₹0</strong></div><div class="portal-stat">Paid amount<strong id="riderPaidEarnings">₹0</strong></div><div class="portal-stat">Delivered parcels<strong id="riderDeliveredCount">0</strong></div></div><p class="portal-note" id="riderEarningsNote">Earnings appear after customer OTP verification.</p><div id="riderEarningsHistory" class="portal-note">Loading earnings...</div><button class="btn btn-secondary" type="button" onclick="loadRiderEarnings()">Refresh Earnings</button></div><div class="portal-card" style="margin-bottom:16px"><h3>Live Rider Location</h3><p class="portal-note">Share your current GPS location so ROUTNEXA can assign nearby pickups more accurately. Location is shared only when you tap the button.</p><button class="btn" type="button" onclick="riderShareLocation()">📍 Share My Current Location</button><p class="portal-note" id="riderGpsNote"></p></div><div class="portal-toolbar"><h3>My Assigned Deliveries</h3><button class="btn btn-secondary" type="button" onclick="loadRiderOrders()">Refresh</button></div><p class="portal-note">Only shipments assigned to your rider account appear here.</p><div id="riderOrdersTable" class="portal-note">Loading assigned deliveries...</div></div>
           <div id="adminView" class="portal-view portal-hidden">
             <div class="portal-toolbar"><h3>Operations Control Center</h3><button class="btn btn-secondary" type="button" onclick="refreshAdminPanel()">Refresh All</button></div>
             <div class="portal-stat-grid"><div class="portal-stat">All shipments<strong id="adminTotal">0</strong></div><div class="portal-stat">Booked / active<strong id="adminActive">0</strong></div><div class="portal-stat">Delivered<strong id="adminDelivered">0</strong></div></div>
@@ -841,7 +841,7 @@
       ['sellerTabs','sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView','riderView','adminView','customerView'].forEach(id=>$(id).classList.add('portal-hidden'));
       if(role==='seller') { $('sellerTabs').classList.remove('portal-hidden'); $('sellerOverview').classList.remove('portal-hidden'); $('sellerProfileEmail').value=user.email||''; $('sellerProfileName').value=user.user_metadata?.full_name||''; loadSellerOrders(); }
       if(role==='customer') { $('customerView').classList.remove('portal-hidden'); initCustomerMap(); loadCustomerOrders(); startCustomerLocationRefresh(); }
-      if(role==='rider') { $('riderView').classList.remove('portal-hidden'); loadRiderOrders(); startRiderLiveLocation(); }
+      if(role==='rider') { $('riderView').classList.remove('portal-hidden'); loadRiderOrders(); loadRiderEarnings(); startRiderLiveLocation(); }
       if(role==='admin') { $('adminView').classList.remove('portal-hidden'); refreshAdminPanel(); }
     }
     async function acceptPortalSession(user) {
@@ -1037,6 +1037,23 @@
     async function sellerCapturePickupLocation(){const note=$('sellerPickupGpsNote');note.textContent='Getting pickup GPS location...';try{const pos=await getCurrentPosition();$('sPickupLatitude').value=String(pos.coords.latitude);$('sPickupLongitude').value=String(pos.coords.longitude);note.textContent='Pickup GPS captured successfully. Accuracy: about '+Math.round(pos.coords.accuracy)+' metres.';}catch(e){note.textContent='Could not capture pickup GPS: '+(e.message||e);}}
     window.riderShareLocation=riderShareLocation;window.sellerCapturePickupLocation=sellerCapturePickupLocation;
     async function saveSellerProfile(){const {error}=await supa.auth.updateUser({data:{full_name:$('sellerProfileName').value.trim()}});portalMsg('sellerProfileAlert',error?error.message:'Profile updated successfully.',!!error);}
+    async function loadRiderEarnings(){
+      if(!portalUser || portalRole!=='rider')return;
+      const historyEl=$('riderEarningsHistory');if(historyEl)historyEl.textContent='Loading earnings...';
+      const {data,error}=await supa.rpc('routnexa_rider_my_earnings');
+      if(error){if(historyEl)historyEl.textContent='Could not load earnings: '+error.message+'. Run the ROUTNEXA rider earnings SQL file first.';return;}
+      const d=data||{};
+      const rupees=v=>'₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+      $('riderTodayEarnings').textContent=rupees(d.today_earnings);
+      $('riderTotalEarnings').textContent=rupees(d.total_earnings);
+      $('riderPendingEarnings').textContent=rupees(d.pending_amount);
+      $('riderPaidEarnings').textContent=rupees(d.paid_amount);
+      $('riderDeliveredCount').textContent=String(d.delivered_count||0);
+      const rows=Array.isArray(d.history)?d.history:[];
+      if(!rows.length){historyEl.textContent='No completed deliveries or earnings yet.';return;}
+      historyEl.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Road km</th><th>Payable km</th><th>Earned</th><th>Payment</th><th>Date</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHTML(r.awb_number||'—')+'</td><td>'+Number(r.distance_km||0).toFixed(2)+'</td><td>'+Number(r.billed_km||0)+'</td><td><b>'+rupees(r.amount)+'</b></td><td>'+escapeHTML(r.payment_status||'pending')+'</td><td>'+escapeHTML(formatDate(r.created_at))+'</td></tr>').join('')+'</tbody></table></div>';
+    }
+    window.loadRiderEarnings=loadRiderEarnings;
     async function loadRiderOrders(){
       if(!portalUser)return;
       const el=$('riderOrdersTable');el.textContent='Loading assigned deliveries...';
@@ -1053,8 +1070,17 @@
     async function riderUpdateStatus(id){
       const status=$('rider-status-'+id)?.value;
       if(!status)return;
-      const {error}=await supa.rpc('rider_update_shipment_status',{p_shipment_id:id,p_new_status:status});
-      if(error){alert('Status update failed: '+error.message);return;}
+      let result;
+      if(status==='picked_up'){
+        try{
+          const pos=await getCurrentPosition();
+          result=await supa.rpc('routnexa_rider_capture_pickup',{p_shipment_id:Number(id),p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});
+        }catch(e){alert('Pickup GPS is required. Allow location permission and try again: '+(e.message||e));return;}
+      }else{
+        result=await supa.rpc('rider_update_shipment_status',{p_shipment_id:Number(id),p_new_status:status});
+      }
+      if(result.error){alert('Status update failed: '+result.error.message);return;}
+      alert(status==='picked_up'?'Pickup GPS saved and parcel marked Picked Up.':'Shipment status updated.');
       await loadRiderOrders();
     }
     async function riderSendDeliveryOtp(id){
@@ -1066,11 +1092,14 @@
     async function riderVerifyDeliveryOtp(id){
       const otp=$('rider-otp-'+id)?.value?.trim();const note=$('rider-otp-note-'+id);
       if(!/^\d{8}$/.test(otp||'')){if(note)note.textContent='Please enter the complete 8-digit customer OTP.';return;}
-      if(note)note.textContent='Verifying OTP...';
-      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
+      if(note)note.textContent='Getting delivery GPS and verifying OTP...';
+      let pos;
+      try{pos=await getCurrentPosition();}catch(e){if(note)note.textContent='Delivery GPS required: '+(e.message||e);return;}
+      const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp,latitude:pos.coords.latitude,longitude:pos.coords.longitude}});
       if(error||data?.error){if(note)note.textContent='Verification failed: '+(data?.error||error.message);return;}
-      if(note)note.textContent='OTP verified. Shipment marked Delivered.';
+      if(note)note.textContent='Delivered! Road distance: '+Number(data.distance_km||0).toFixed(2)+' km · Rider earning: ₹'+Number(data.earning_amount||0)+'.';
       await loadRiderOrders();
+      await loadRiderEarnings();
     }
     window.riderUpdateStatus=riderUpdateStatus;window.riderSendDeliveryOtp=riderSendDeliveryOtp;window.riderVerifyDeliveryOtp=riderVerifyDeliveryOtp;
     async function refreshAdminPanel(){await Promise.all([loadRiderApplications(),loadApprovedRiders(),loadAdminOrders()]);}
