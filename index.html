@@ -796,10 +796,12 @@
       if (!title || !help || !loginButton || !signup || !alertBox) return;
       if (riderSignup) riderSignup.classList.toggle('portal-hidden', role !== 'rider');
       document.querySelectorAll('[data-role-choice]').forEach(b => b.classList.toggle('active', b.dataset.roleChoice === role));
-      title.textContent = role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : 'Admin Login';
-      help.textContent = role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : 'Sign in with your authorized ROUTNEXA administrator account.';
+      title.textContent = role === 'customer' ? 'Customer Login' : role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : 'Admin Login';
+      help.textContent = role === 'customer' ? 'Sign in to see your parcels and live delivery location.' : role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : 'Sign in with your authorized ROUTNEXA administrator account.';
       loginButton.textContent = 'Login to ' + role.charAt(0).toUpperCase() + role.slice(1) + ' Portal →';
       signup.classList.toggle('portal-hidden', role !== 'seller');
+      const customerSignup = $('customerSignupArea');
+      if (customerSignup) customerSignup.classList.toggle('portal-hidden', role !== 'customer');
       alertBox.innerHTML = '';
       window.selectedPortalRole = role;
     };
