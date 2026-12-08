@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#071426">
   <meta name="description" content="ROUTNEXA — dependable courier and logistics solutions. Track your shipment with confidence.">
   <title>ROUTNEXA | Your Parcel, Our Responsibility.</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
     :root {
       --bg: #071426;
@@ -94,7 +95,7 @@
       box-shadow: 0 0 0 45px rgba(255,154,66,.025), 0 0 0 95px rgba(255,154,66,.02);
       pointer-events: none;
     }
-    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.06fr .94fr; align-items: center; gap: 54px; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .72fr .9fr; align-items: center; gap: 30px; }
     .hero h1 { font-size: clamp(2.9rem, 6.4vw, 5.35rem); margin: 20px 0 22px; max-width: 690px; }
     .hero h1 span { color: var(--orange-2); }
     .hero-copy { color: #b7c5d6; max-width: 560px; font-size: 1.08rem; margin-bottom: 30px; }
@@ -102,6 +103,14 @@
     .hero-points { display: flex; flex-wrap: wrap; gap: 23px; margin-top: 35px; color: #c1ccda; font-size: .86rem; }
     .hero-points span { display: inline-flex; align-items: center; gap: 8px; }
     .check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--green); background: rgba(57,214,154,.12); font-size: .75rem; }
+    .home-login-card { padding: 22px; border: 1px solid rgba(255,255,255,.13); border-radius: 22px; background: linear-gradient(150deg,rgba(18,48,78,.96),rgba(7,22,39,.96)); box-shadow: var(--shadow); }
+    .home-login-card h2 { font-size: 1.15rem; margin: 0 0 6px; }
+    .home-login-card p { color: var(--muted); font-size: .78rem; line-height: 1.5; margin: 0 0 15px; }
+    .home-login-link { width: 100%; display: flex; align-items: center; gap: 11px; text-align: left; padding: 12px 13px; margin-top: 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #f4f7fb; background: rgba(255,255,255,.045); cursor: pointer; font: inherit; transition: .2s; }
+    .home-login-link:hover { border-color: var(--orange-2); background: rgba(255,121,31,.12); transform: translateX(2px); }
+    .home-login-link .login-symbol { display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 35px; border-radius: 10px; background: rgba(255,121,31,.15); color: var(--orange-2); font-size: 1.1rem; }
+    .home-login-link strong { display: block; font-size: .87rem; }
+    .home-login-link small { display: block; margin-top: 2px; color: var(--muted); font-size: .7rem; }
     .hero-art { min-height: 390px; position: relative; display: grid; place-items: center; }
     .art-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,121,31,.15); filter: blur(70px); }
     .parcel-scene {
@@ -216,7 +225,8 @@
     .copyright { padding-top: 18px; border-top: 1px solid var(--line); color: #788ba1; font-size: .76rem; text-align: center; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 900px) {
-      .hero-grid { gap: 28px; grid-template-columns: 1fr  .9fr; }
+      .hero-grid { gap: 24px; grid-template-columns: 1fr 270px; }
+      .hero-art { grid-column: 1 / -1; min-height: 300px; }
       .hero h1 { font-size: clamp(2.7rem, 6vw, 4.2rem); }
       .service-grid, .benefit-grid { grid-template-columns: repeat(2, 1fr); }
       .how-grid { grid-template-columns: repeat(2, 1fr); }
@@ -236,7 +246,9 @@
       .nav-links a { padding: 12px 5px; border-bottom: 1px solid rgba(255,255,255,.06); }
       .nav-links .btn { margin-top: 13px; }
       .hero { padding: 65px 0 55px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 25px; }
+      .home-login-card { max-width: 100%; }
+      .hero-art { grid-column: auto; }
       .hero h1 { font-size: clamp(2.65rem, 12vw, 4rem); }
       .hero-copy { font-size: 1rem; }
       .hero-art { min-height: 300px; }
@@ -268,6 +280,9 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 
+    #customerLiveMap{height:320px;width:100%;border-radius:14px;border:1px solid var(--line);z-index:1;background:#102944}
+    .customer-order{padding:15px;border:1px solid var(--line);border-radius:13px;background:#0b1c30;margin:12px 0}
+    .customer-order .portal-toolbar{align-items:flex-start}
     /* ROUTNEXA role-based portal additions */
     .portal-section{background:linear-gradient(180deg,#08182a,#0b2036);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
     .portal-shell{max-width:1040px;margin:0 auto}.portal-role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
@@ -324,6 +339,14 @@
             <span><i class="check">✓</i> Customer-first support</span>
           </div>
         </div>
+        <aside class="home-login-card" aria-label="Login shortcuts">
+          <h2>Quick Login</h2>
+          <p>Choose your account to continue to your ROUTNEXA portal.</p>
+          <button class="home-login-link" type="button" onclick="choosePortal('customer');document.getElementById('portal').scrollIntoView({behavior:'smooth'})"><span class="login-symbol">📦</span><span><strong>Customer Login</strong><small>Track your parcel</small></span></button>
+          <button class="home-login-link" type="button" onclick="choosePortal('rider');document.getElementById('portal').scrollIntoView({behavior:'smooth'})"><span class="login-symbol">🛵</span><span><strong>Rider Login</strong><small>Manage deliveries</small></span></button>
+          <button class="home-login-link" type="button" onclick="choosePortal('seller');document.getElementById('portal').scrollIntoView({behavior:'smooth'})"><span class="login-symbol">🏪</span><span><strong>Seller Login</strong><small>Book and manage orders</small></span></button>
+          <button class="home-login-link" type="button" onclick="choosePortal('admin');document.getElementById('portal').scrollIntoView({behavior:'smooth'})"><span class="login-symbol">⚙️</span><span><strong>Admin Login</strong><small>Manage ROUTNEXA</small></span></button>
+        </aside>
         <div class="hero-art" aria-label="Illustration of a parcel ready for delivery">
           <div class="art-glow"></div>
           <div class="parcel-scene">
@@ -452,10 +475,11 @@
       <div class="container portal-shell">
         <div class="section-head">
           <span class="eyebrow">ROUTNEXA WORKSPACE</span>
-          <h2>One platform. Three dedicated portals.</h2>
+          <h2>One platform. Four dedicated portals.</h2>
           <p class="section-copy">Choose your workspace to securely access the tools assigned to your account.</p>
         </div>
         <div class="portal-role-grid" role="group" aria-label="Choose portal">
+          <button class="portal-role" data-role-choice="customer" type="button" onclick="choosePortal('customer')"><span class="portal-icon">📦</span><span><strong>Customer Portal</strong><small>View your orders and follow your parcel on the map.</small></span></button>
           <button class="portal-role active" data-role-choice="seller" type="button" onclick="choosePortal('seller')"><span class="portal-icon">▣</span><span><strong>Seller Portal</strong><small>Book shipments, manage orders and track your parcels.</small></span></button>
           <button class="portal-role" data-role-choice="rider" type="button" onclick="choosePortal('rider')"><span class="portal-icon">♢</span><span><strong>Rider Portal</strong><small>View assigned deliveries and update shipment progress.</small></span></button>
           <button class="portal-role" data-role-choice="admin" type="button" onclick="choosePortal('admin')"><span class="portal-icon">⚙</span><span><strong>Admin Portal</strong><small>Oversee shipments and assign delivery riders.</small></span></button>
@@ -478,6 +502,17 @@
               <div class="portal-field"><label for="portalSignupPassword">Password (minimum 6 characters)</label><input id="portalSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
               <button class="btn btn-secondary" type="submit" style="width:100%">Create Seller Account</button>
             </form>
+          </div>
+
+          <div id="customerSignupArea" class="portal-hidden" style="margin-top:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.8rem"><span style="height:1px;background:var(--line);flex:1"></span>NEW CUSTOMER?<span style="height:1px;background:var(--line);flex:1"></span></div>
+            <form id="customerSignupForm">
+              <div class="portal-field"><label for="customerSignupName">Full name</label><input id="customerSignupName" required placeholder="Your full name"></div>
+              <div class="portal-field"><label for="customerSignupEmail">Email address</label><input id="customerSignupEmail" type="email" required placeholder="Use the same email given for parcel delivery"></div>
+              <div class="portal-field"><label for="customerSignupPassword">Password (minimum 6 characters)</label><input id="customerSignupPassword" type="password" minlength="6" required placeholder="Create a password"></div>
+              <button class="btn btn-secondary" type="submit" style="width:100%">Create Customer Account</button>
+            </form>
+            <p class="portal-note">Use the same email address that the sender entered as the parcel receiver email. Email confirmation may be required before first login.</p>
           </div>
           <div id="riderSignupArea" class="portal-hidden" style="margin-top:20px">
             <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.8rem"><span style="height:1px;background:var(--line);flex:1"></span>NEW RIDER APPLICATION<span style="height:1px;background:var(--line);flex:1"></span></div>
@@ -521,6 +556,17 @@
           </div>
           <div id="sellerOrdersView" class="portal-view portal-hidden"><div class="portal-toolbar"><h3>My Orders</h3><button class="btn btn-secondary" onclick="loadSellerOrders()" type="button">Refresh</button></div><div id="sellerOrdersTable" class="portal-note">Loading orders...</div></div>
           <div id="sellerProfileView" class="portal-view portal-hidden"><h3>Seller Profile</h3><div class="portal-field"><label>Account email</label><input id="sellerProfileEmail" disabled></div><div class="portal-field"><label>Full name</label><input id="sellerProfileName"></div><button class="btn" type="button" onclick="saveSellerProfile()">Save Profile</button><div id="sellerProfileAlert"></div></div>
+
+          <div id="customerView" class="portal-view portal-hidden">
+            <div class="portal-toolbar"><div><h3>My Orders & Live Tracking</h3><p class="portal-note">Only parcels booked with your signed-in email will appear here.</p></div><button class="btn btn-secondary" type="button" onclick="loadCustomerOrders()">Refresh Orders</button></div>
+            <div id="customerOrdersList" class="portal-note">Loading your orders...</div>
+            <div class="portal-card" style="margin-top:18px">
+              <h3 id="customerMapTitle">Parcel Live Location</h3>
+              <p class="portal-note" id="customerMapNote">Choose an active parcel below to see the rider's latest shared location. Location refreshes automatically while this page is open.</p>
+              <div id="customerLiveMap" role="img" aria-label="Map showing the rider's latest shared location"></div>
+              <p class="portal-note" id="customerLocationUpdated"></p>
+            </div>
+          </div>
           <div id="riderView" class="portal-view portal-hidden"><div class="portal-card" style="margin-bottom:16px"><h3>Live Rider Location</h3><p class="portal-note">Share your current GPS location so ROUTNEXA can assign nearby pickups more accurately. Location is shared only when you tap the button.</p><button class="btn" type="button" onclick="riderShareLocation()">📍 Share My Current Location</button><p class="portal-note" id="riderGpsNote"></p></div><div class="portal-toolbar"><h3>My Assigned Deliveries</h3><button class="btn btn-secondary" type="button" onclick="loadRiderOrders()">Refresh</button></div><p class="portal-note">Only shipments assigned to your rider account appear here.</p><div id="riderOrdersTable" class="portal-note">Loading assigned deliveries...</div></div>
           <div id="adminView" class="portal-view portal-hidden">
             <div class="portal-toolbar"><h3>Operations Control Center</h3><button class="btn btn-secondary" type="button" onclick="refreshAdminPanel()">Refresh All</button></div>
@@ -550,6 +596,7 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     "use strict";
@@ -773,10 +820,11 @@
     function choosePortal(role) {
       portalRole=role;
       document.querySelectorAll('[data-role-choice]').forEach(b=>b.classList.toggle('active',b.dataset.roleChoice===role));
-      $('portalAuthTitle').textContent=role==='seller'?'Seller Login':role==='rider'?'Rider Login':'Admin Login';
-      $('portalAuthHelp').textContent=role==='seller'?'Sign in with your registered seller account.':role==='rider'?'Sign in with the rider account provided by ROUTNEXA admin.':'Sign in with your authorized ROUTNEXA administrator account.';
+      $('portalAuthTitle').textContent=role==='seller'?'Seller Login':role==='rider'?'Rider Login':role==='admin'?'Admin Login':'Customer Login';
+      $('portalAuthHelp').textContent=role==='seller'?'Sign in with your registered seller account.':role==='rider'?'Sign in with the rider account provided by ROUTNEXA admin.':role==='admin'?'Sign in with your authorized ROUTNEXA administrator account.':'Sign in to see your parcels and live delivery location.';
       $('portalLoginButton').textContent='Login to '+role.charAt(0).toUpperCase()+role.slice(1)+' Portal →';
       $('sellerSignupArea').classList.toggle('portal-hidden',role!=='seller');
+      $('customerSignupArea')?.classList.toggle('portal-hidden',role!=='customer');
       $('riderSignupArea')?.classList.toggle('portal-hidden',role!=='rider');
       $('portalAlert').innerHTML='';
       if(portalUser) portalLogout();
@@ -786,14 +834,16 @@
       $('portalRoleEyebrow').textContent=role.toUpperCase()+' WORKSPACE';
       $('portalWelcome').textContent='Welcome, '+(user.user_metadata?.full_name||user.email||role);
       $('portalUserEmail').textContent=user.email||'';
-      ['sellerTabs','sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView','riderView','adminView'].forEach(id=>$(id).classList.add('portal-hidden'));
+      ['sellerTabs','sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView','riderView','adminView','customerView'].forEach(id=>$(id).classList.add('portal-hidden'));
       if(role==='seller') { $('sellerTabs').classList.remove('portal-hidden'); $('sellerOverview').classList.remove('portal-hidden'); $('sellerProfileEmail').value=user.email||''; $('sellerProfileName').value=user.user_metadata?.full_name||''; loadSellerOrders(); }
-      if(role==='rider') { $('riderView').classList.remove('portal-hidden'); loadRiderOrders(); }
+      if(role==='customer') { $('customerView').classList.remove('portal-hidden'); initCustomerMap(); loadCustomerOrders(); startCustomerLocationRefresh(); }
+      if(role==='rider') { $('riderView').classList.remove('portal-hidden'); loadRiderOrders(); startRiderLiveLocation(); }
       if(role==='admin') { $('adminView').classList.remove('portal-hidden'); refreshAdminPanel(); }
     }
     async function acceptPortalSession(user) {
-      const assignedRole=String(user.app_metadata?.role||'seller').toLowerCase();
-      if(assignedRole!==portalRole) { await supa.auth.signOut(); portalMsg('portalAlert','This account is not authorized for the '+portalRole+' portal. Your account role is '+assignedRole+'. Ask ROUTNEXA admin to assign the correct role.',true); return; }
+      const rawRole=String(user.app_metadata?.role||'').toLowerCase();
+      const assignedRole=portalRole==='customer' && (!rawRole || rawRole==='customer') ? 'customer' : (rawRole||'seller');
+      if(assignedRole!==portalRole) { await supa.auth.signOut(); portalMsg('portalAlert','This account is not authorized for the '+portalRole+' portal. Your account role is '+(assignedRole||'not assigned')+'. Choose the correct portal or contact ROUTNEXA admin.',true); return; }
       portalUser=user; setPortalDashboard(assignedRole,user);
     }
     $('portalLoginForm').addEventListener('submit',async e=>{
@@ -803,7 +853,7 @@
       // on a potentially stale variable after a cached page or restored session.
       const activeChoice=document.querySelector('[data-role-choice].active');
       const selectedRole=activeChoice?.dataset.roleChoice;
-      if(selectedRole && ['seller','rider','admin'].includes(selectedRole)) portalRole=selectedRole;
+      if(selectedRole && ['customer','seller','rider','admin'].includes(selectedRole)) portalRole=selectedRole;
       $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in to '+portalRole+' portal...');
       const {data,error}=await supa.auth.signInWithPassword({email:$('portalEmail').value.trim(),password:$('portalPassword').value});
       $('portalLoginButton').disabled=false;
@@ -817,6 +867,30 @@
       portalMsg('portalAlert',data.session?'Seller account created. You can now sign in.':'Account request submitted. Please confirm using the email link, then sign in.');
       $('portalSignupForm').reset();
     });
+
+    $('customerSignupForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!supa){portalMsg('portalAlert','Signup service did not load. Refresh and try again.',true);return;}
+      const name=$('customerSignupName').value.trim();
+      const email=$('customerSignupEmail').value.trim().toLowerCase();
+      const password=$('customerSignupPassword').value;
+      if(password.length<6){portalMsg('portalAlert','Password must contain at least 6 characters.',true);return;}
+      const btn=$('customerSignupForm').querySelector('button[type="submit"]');
+      btn.disabled=true;btn.textContent='Creating account...';
+      try{
+        const {data,error}=await supa.auth.signUp({
+          email,password,
+          options:{data:{full_name:name,requested_role:'customer'},emailRedirectTo:window.location.origin+window.location.pathname}
+        });
+        if(error) throw error;
+        if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0)
+          throw new Error('This email is already registered. Please log in instead.');
+        $('customerSignupForm').reset();
+        portalMsg('portalAlert',data.session?'Customer account created. You can now log in.':'Account created. Please confirm the email sent to your inbox, then log in.');
+      }catch(err){portalMsg('portalAlert','Customer signup failed: '+(err.message||'Please try again.'),true);}
+      finally{btn.disabled=false;btn.textContent='Create Customer Account';}
+    });
+
     let pendingRiderOtpEmail='';
     $('riderSignupForm').addEventListener('submit',async e=>{
       e.preventDefault();
@@ -886,13 +960,76 @@
       }catch(err){portalMsg('portalAlert','Could not resend OTP: '+(err.message||'Please try again.'),true);}
       finally{btn.disabled=false;btn.textContent='Resend OTP';}
     });
-    async function portalLogout(){await supa.auth.signOut();portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');$('portalPassword').value='';$('portalAlert').innerHTML='';}
+    async function portalLogout(){if(riderWatchId!==null && navigator.geolocation){navigator.geolocation.clearWatch(riderWatchId);riderWatchId=null;}if(customerMapTimer){clearInterval(customerMapTimer);customerMapTimer=null;}await supa.auth.signOut();portalUser=null;$('portalDashboard').classList.add('portal-hidden');$('portalAuth').classList.remove('portal-hidden');$('portalPassword').value='';$('portalAlert').innerHTML='';}
     function sellerTab(tab,button){['sellerOverview','sellerNewBooking','sellerOrdersView','sellerProfileView'].forEach(id=>$(id).classList.add('portal-hidden'));const map={overview:'sellerOverview',newbooking:'sellerNewBooking',sellerorders:'sellerOrdersView',sellerprofile:'sellerProfileView'};$(map[tab]).classList.remove('portal-hidden');document.querySelectorAll('#sellerTabs .portal-tab').forEach(b=>b.classList.remove('active'));button.classList.add('active');if(tab==='sellerorders')loadSellerOrders();}
     function niceStatus(s){return String(s||'booked').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
     async function loadSellerOrders(){if(!portalUser)return;const el=$('sellerOrdersTable');el.textContent='Loading orders...';const {data,error}=await supa.from('shipments').select('*').eq('seller_id',portalUser.id).order('created_at',{ascending:false});if(error){el.textContent='Could not load orders: '+error.message;return;}sellerOrdersCache=data||[];const total=sellerOrdersCache.length,del=sellerOrdersCache.filter(o=>String(o.status).toLowerCase()==='delivered').length;$('sellerTotal').textContent=total;$('sellerDelivered').textContent=del;$('sellerActive').textContent=total-del;if(!total){el.textContent='No bookings yet. Create your first shipment.';return;}el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Status</th><th>Booked</th></tr></thead><tbody>'+sellerOrdersCache.map(o=>'<tr><td><b>'+escapeHTML(o.awb_number||'Pending')+'</b></td><td>'+escapeHTML(o.receiver_name||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td>'+escapeHTML(formatDate(o.created_at))+'</td></tr>').join('')+'</tbody></table></div>';}
     $('sellerBookingForm').addEventListener('submit',async e=>{e.preventDefault();if(!portalUser)return;const w=Number($('sWeight').value);const row={seller_id:portalUser.id,status:'booked',pickup_latitude:$('sPickupLatitude').value?Number($('sPickupLatitude').value):null,pickup_longitude:$('sPickupLongitude').value?Number($('sPickupLongitude').value):null,sender_name:$('sSenderName').value.trim(),sender_phone:$('sSenderPhone').value.trim(),pickup_address:$('sPickupAddress').value.trim(),receiver_name:$('sReceiverName').value.trim(),receiver_email:$('sReceiverEmail').value.trim().toLowerCase(),receiver_phone:$('sReceiverPhone').value.trim(),delivery_address:$('sDeliveryAddress').value.trim(),weight:w,parcel_weight:w,parcel_type:$('sParcelType').value};const {data,error}=await supa.from('shipments').insert(row).select('*').single();if(error){portalMsg('sellerBookingAlert','Booking failed: '+error.message,true);return;}portalMsg('sellerBookingAlert','Booking successful! AWB: '+(data.awb_number||'Saved'));$('sellerBookingForm').reset();$('sPickupLatitude').value='';$('sPickupLongitude').value='';$('sellerPickupGpsNote').textContent='Optional: capture pickup GPS to help assign the nearest rider.';loadSellerOrders();});
     function getCurrentPosition(){return new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('This browser does not support GPS location.'));return;}navigator.geolocation.getCurrentPosition(resolve,error=>reject(new Error(error.message||'Could not get GPS location.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});});}
-    async function riderShareLocation(){const note=$('riderGpsNote');note.textContent='Getting your current location...';try{if(!portalUser)throw new Error('Please login first.');const pos=await getCurrentPosition();const {error}=await supa.rpc('routnexa_update_rider_location',{p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});if(error)throw error;note.textContent='Location shared successfully. Accuracy: about '+Math.round(pos.coords.accuracy)+' metres.';}catch(e){note.textContent='Location sharing failed: '+(e.message||e);}}
+    let riderWatchId=null,riderLocationLastSent=0,customerMap=null,customerMapMarker=null,customerMapTimer=null,customerSelectedAwb='';
+    async function publishRiderPosition(pos){
+      if(!portalUser || portalRole!=='rider')return;
+      const now=Date.now();if(now-riderLocationLastSent<12000)return;
+      riderLocationLastSent=now;
+      const {error}=await supa.rpc('routnexa_update_rider_location',{p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});
+      if(error)throw error;
+      const note=$('riderGpsNote');if(note)note.textContent='Live location sharing is ON. Last update: '+new Date().toLocaleTimeString()+' · Accuracy about '+Math.round(pos.coords.accuracy)+' m.';
+    }
+    function startRiderLiveLocation(){
+      if(!navigator.geolocation || !portalUser)return;
+      if(riderWatchId!==null)navigator.geolocation.clearWatch(riderWatchId);
+      const note=$('riderGpsNote');if(note)note.textContent='Requesting GPS permission. Keep the Rider Dashboard open during delivery for live updates.';
+      riderWatchId=navigator.geolocation.watchPosition(pos=>publishRiderPosition(pos).catch(e=>{if(note)note.textContent='Location update failed: '+(e.message||e);}),err=>{if(note)note.textContent='GPS unavailable: '+(err.message||'Allow location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+    }
+    async function riderShareLocation(){const note=$('riderGpsNote');note.textContent='Getting your current location...';try{if(!portalUser)throw new Error('Please login first.');const pos=await getCurrentPosition();await publishRiderPosition(pos);}catch(e){note.textContent='Location sharing failed: '+(e.message||e);}}
+    function initCustomerMap(){
+      if(customerMap || !window.L)return;
+      customerMap=L.map('customerLiveMap').setView([22.9734,78.6569],5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerMap);
+    }
+    function showCustomerMapPoint(lat,lon,awb,updatedAt){
+      initCustomerMap();if(!customerMap)return;
+      const point=[Number(lat),Number(lon)];
+      if(!customerMapMarker)customerMapMarker=L.marker(point).addTo(customerMap);
+      else customerMapMarker.setLatLng(point);
+      customerMapMarker.bindPopup('ROUTNEXA Rider · '+escapeHTML(awb)).openPopup();
+      customerMap.setView(point,15);
+      $('customerMapTitle').textContent='Live Location · '+awb;
+      $('customerLocationUpdated').textContent='Last rider GPS update: '+new Date(updatedAt).toLocaleString();
+    }
+    async function trackCustomerAwb(awb){
+      customerSelectedAwb=String(awb||'').trim();
+      if(!customerSelectedAwb)return;
+      const {data,error}=await supa.rpc('routnexa_customer_track_location',{p_awb:customerSelectedAwb});
+      if(error){$('customerMapNote').textContent='Tracking error: '+error.message;return;}
+      const row=Array.isArray(data)?data[0]:data;
+      if(!row){$('customerMapNote').textContent='No matching parcel found for this account.';return;}
+      $('customerMapNote').textContent='Shipment status: '+niceStatus(row.shipment_status)+'.';
+      if(row.latitude!==null && row.longitude!==null){
+        showCustomerMapPoint(row.latitude,row.longitude,row.awb_number,row.location_updated_at);
+      }else{
+        $('customerLocationUpdated').textContent='';
+        $('customerMapTitle').textContent='Location not currently available';
+        $('customerMapNote').textContent+=' Rider location appears when the rider shares fresh GPS during pickup or transit. The map hides old coordinates and stops showing the rider after delivery.';
+      }
+    }
+    async function loadCustomerOrders(){
+      if(!portalUser)return;
+      const el=$('customerOrdersList');el.textContent='Loading your orders...';
+      const {data,error}=await supa.rpc('routnexa_customer_my_orders');
+      if(error){el.textContent='Could not load orders: '+error.message+'. Please ensure the latest customer SQL has been run.';return;}
+      const rows=data||[];
+      if(!rows.length){el.textContent='No parcels are linked to '+(portalUser.email||'this account')+'. Ask the sender to use this exact email as Receiver Email while booking.';return;}
+      el.innerHTML=rows.map(o=>'<div class="customer-order"><div class="portal-toolbar"><div><b>'+escapeHTML(o.awb_number||'AWB pending')+'</b><p class="portal-note">'+escapeHTML(o.receiver_name||'Parcel')+' · '+escapeHTML(niceStatus(o.status))+'</p></div><button class="btn" type="button" onclick="trackCustomerAwb(\''+escapeHTML(o.awb_number||'')+'\')">Track on Map</button></div><p class="portal-note">Delivery address: '+escapeHTML(o.delivery_address||'—')+'</p></div>').join('');
+      if(!customerSelectedAwb)customerSelectedAwb=rows[0].awb_number||'';
+      if(customerSelectedAwb)trackCustomerAwb(customerSelectedAwb);
+    }
+    function startCustomerLocationRefresh(){
+      if(customerMapTimer)clearInterval(customerMapTimer);
+      customerMapTimer=setInterval(()=>{if(portalUser && portalRole==='customer' && customerSelectedAwb)trackCustomerAwb(customerSelectedAwb);},15000);
+    }
+    window.riderShareLocation=riderShareLocation;window.sellerCapturePickupLocation=sellerCapturePickupLocation;
+    window.trackCustomerAwb=trackCustomerAwb;
     async function sellerCapturePickupLocation(){const note=$('sellerPickupGpsNote');note.textContent='Getting pickup GPS location...';try{const pos=await getCurrentPosition();$('sPickupLatitude').value=String(pos.coords.latitude);$('sPickupLongitude').value=String(pos.coords.longitude);note.textContent='Pickup GPS captured successfully. Accuracy: about '+Math.round(pos.coords.accuracy)+' metres.';}catch(e){note.textContent='Could not capture pickup GPS: '+(e.message||e);}}
     window.riderShareLocation=riderShareLocation;window.sellerCapturePickupLocation=sellerCapturePickupLocation;
     async function saveSellerProfile(){const {error}=await supa.auth.updateUser({data:{full_name:$('sellerProfileName').value.trim()}});portalMsg('sellerProfileAlert',error?error.message:'Profile updated successfully.',!!error);}
@@ -905,7 +1042,7 @@
       el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Address</th><th>Status</th><th>Update / Delivery OTP</th></tr></thead><tbody>'+data.map(o=>{
         const id=String(o.id).replace(/[^0-9]/g,'');
         const delivered=String(o.status||'').toLowerCase()==='delivered';
-        return '<tr><td>'+escapeHTML(o.awb_number||'—')+'</td><td>'+escapeHTML(o.receiver_name||'—')+'<br><small>'+escapeHTML(o.receiver_email||'No email')+'</small></td><td>'+escapeHTML(o.delivery_address||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td>'+(delivered?'<b>Delivered</b>':'<div class="portal-actions"><select id="rider-status-'+id+'"><option value="booked">Booked</option><option value="picked_up">Picked Up</option><option value="in_transit">In Transit</option></select><button class="btn" type="button" onclick="riderUpdateStatus(\''+id+'\')">Save Status</button></div><div class="portal-actions" style="margin-top:8px"><button class="btn btn-primary" type="button" onclick="riderSendDeliveryOtp(\''+id+'\')">Send OTP</button><input id="rider-otp-'+id+'" inputmode="numeric" maxlength="8" placeholder="8-digit OTP" style="max-width:125px"><button class="btn" type="button" onclick="riderVerifyDeliveryOtp(\''+id+'\')">Verify & Deliver</button></div><small id="rider-otp-note-'+id+'">OTP valid for 10 minutes.</small>')+'</td></tr>';
+        return '<tr><td>'+escapeHTML(o.awb_number||'—')+'</td><td>'+escapeHTML(o.receiver_name||'—')+'<br><small>'+escapeHTML(o.receiver_email||'No email')+'</small></td><td>'+escapeHTML(o.delivery_address||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td>'+(delivered?'<b>Delivered</b>':'<div class="portal-actions"><select id="rider-status-'+id+'"><option value="booked">Booked</option><option value="picked_up">Picked Up</option><option value="in_transit">In Transit</option></select><button class="btn" type="button" onclick="riderUpdateStatus(\''+id+'\')">Save Status</button></div><div class="portal-actions" style="margin-top:8px"><button class="btn btn-primary" type="button" onclick="riderSendDeliveryOtp(\''+id+'\')">Send OTP</button><input id="rider-otp-'+id+'" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" style="max-width:125px"><button class="btn" type="button" onclick="riderVerifyDeliveryOtp(\''+id+'\')">Verify & Deliver</button></div><small id="rider-otp-note-'+id+'">OTP valid for 10 minutes.</small>')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
       data.forEach(o=>{const sel=$('rider-status-'+o.id);if(sel)sel.value=o.status||'booked';});
     }
@@ -924,7 +1061,7 @@
     }
     async function riderVerifyDeliveryOtp(id){
       const otp=$('rider-otp-'+id)?.value?.trim();const note=$('rider-otp-note-'+id);
-      if(!/^\d{8}$/.test(otp||'')){if(note)note.textContent='Please enter the 8-digit customer OTP.';return;}
+      if(!/^\d{6}$/.test(otp||'')){if(note)note.textContent='Please enter the 6-digit customer OTP.';return;}
       if(note)note.textContent='Verifying OTP...';
       const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
       if(error||data?.error){if(note)note.textContent='Verification failed: '+(data?.error||error.message);return;}
@@ -1050,6 +1187,8 @@
     window.sellerTab = sellerTab;
     window.loadSellerOrders = loadSellerOrders;
     window.loadRiderOrders = loadRiderOrders;
+    window.loadCustomerOrders = loadCustomerOrders;
+    window.trackCustomerAwb = trackCustomerAwb;
     window.loadAdminOrders = loadAdminOrders;
     window.riderUpdateStatus = riderUpdateStatus;
     window.adminAssignRider = adminAssignRider;
