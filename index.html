@@ -987,13 +987,9 @@
     }
     async function riderShareLocation(){const note=$('riderGpsNote');note.textContent='Getting your current location...';try{if(!portalUser)throw new Error('Please login first.');const pos=await getCurrentPosition();await publishRiderPosition(pos);}catch(e){note.textContent='Location sharing failed: '+(e.message||e);}}
     function initCustomerMap(){
-      if(!window.L){$('customerMapNote').textContent='Map library did not load. Check internet and refresh the page.';return;}
-      if(!customerMap){
-        customerMap=L.map('customerLiveMap').setView([22.9734,78.6569],5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerMap);
-      }
-      // Leaflet must recalculate its size after the hidden dashboard becomes visible.
-      requestAnimationFrame(()=>{if(customerMap)customerMap.invalidateSize(true);});
+      if(customerMap || !window.L)return;
+      customerMap=L.map('customerLiveMap').setView([22.9734,78.6569],5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerMap);
     }
     function showCustomerMapPoint(lat,lon,awb,updatedAt){
       initCustomerMap();if(!customerMap)return;
@@ -1007,9 +1003,7 @@
     }
     async function trackCustomerAwb(awb){
       customerSelectedAwb=String(awb||'').trim();
-      if(!customerSelectedAwb){$('customerMapNote').textContent='Please choose a parcel to track.';return;}
-      $('customerMapNote').textContent='Loading live tracking for '+customerSelectedAwb+'...';
-      initCustomerMap();
+      if(!customerSelectedAwb)return;
       const {data,error}=await supa.rpc('routnexa_customer_track_location',{p_awb:customerSelectedAwb});
       if(error){$('customerMapNote').textContent='Tracking error: '+error.message;return;}
       const row=Array.isArray(data)?data[0]:data;
@@ -1038,14 +1032,6 @@
       if(customerMapTimer)clearInterval(customerMapTimer);
       customerMapTimer=setInterval(()=>{if(portalUser && portalRole==='customer' && customerSelectedAwb)trackCustomerAwb(customerSelectedAwb);},15000);
     }
-    $('customerOrdersList').addEventListener('click',function(event){
-      const button=event.target.closest('.customer-track-button');
-      if(!button)return;
-      event.preventDefault();
-      trackCustomerAwb(button.dataset.awb).catch(err=>{$('customerMapNote').textContent='Could not open tracking: '+(err.message||err);});
-      $('customerLiveMap').scrollIntoView({behavior:'smooth',block:'center'});
-      setTimeout(()=>{if(customerMap)customerMap.invalidateSize(true);},250);
-    });
     window.riderShareLocation=riderShareLocation;window.sellerCapturePickupLocation=sellerCapturePickupLocation;
     window.trackCustomerAwb=trackCustomerAwb;
     async function sellerCapturePickupLocation(){const note=$('sellerPickupGpsNote');note.textContent='Getting pickup GPS location...';try{const pos=await getCurrentPosition();$('sPickupLatitude').value=String(pos.coords.latitude);$('sPickupLongitude').value=String(pos.coords.longitude);note.textContent='Pickup GPS captured successfully. Accuracy: about '+Math.round(pos.coords.accuracy)+' metres.';}catch(e){note.textContent='Could not capture pickup GPS: '+(e.message||e);}}
@@ -1060,7 +1046,7 @@
       el.innerHTML='<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>AWB</th><th>Receiver</th><th>Address</th><th>Status</th><th>Update / Delivery OTP</th></tr></thead><tbody>'+data.map(o=>{
         const id=String(o.id).replace(/[^0-9]/g,'');
         const delivered=String(o.status||'').toLowerCase()==='delivered';
-        return '<tr><td>'+escapeHTML(o.awb_number||'—')+'</td><td>'+escapeHTML(o.receiver_name||'—')+'<br><small>'+escapeHTML(o.receiver_email||'No email')+'</small></td><td>'+escapeHTML(o.delivery_address||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td>'+(delivered?'<b>Delivered</b>':'<div class="portal-actions"><select id="rider-status-'+id+'"><option value="booked">Booked</option><option value="picked_up">Picked Up</option><option value="in_transit">In Transit</option></select><button class="btn" type="button" onclick="riderUpdateStatus(\''+id+'\')">Save Status</button></div><div class="portal-actions" style="margin-top:8px"><button class="btn btn-primary" type="button" onclick="riderSendDeliveryOtp(\''+id+'\')">Send OTP</button><input id="rider-otp-'+id+'" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" style="max-width:125px"><button class="btn" type="button" onclick="riderVerifyDeliveryOtp(\''+id+'\')">Verify & Deliver</button></div><small id="rider-otp-note-'+id+'">OTP valid for 10 minutes.</small>')+'</td></tr>';
+        return '<tr><td>'+escapeHTML(o.awb_number||'—')+'</td><td>'+escapeHTML(o.receiver_name||'—')+'<br><small>'+escapeHTML(o.receiver_email||'No email')+'</small></td><td>'+escapeHTML(o.delivery_address||'—')+'</td><td>'+escapeHTML(niceStatus(o.status))+'</td><td>'+(delivered?'<b>Delivered</b>':'<div class="portal-actions"><select id="rider-status-'+id+'"><option value="booked">Booked</option><option value="picked_up">Picked Up</option><option value="in_transit">In Transit</option></select><button class="btn" type="button" onclick="riderUpdateStatus(\''+id+'\')">Save Status</button></div><div class="portal-actions" style="margin-top:8px"><button class="btn btn-primary" type="button" onclick="riderSendDeliveryOtp(\''+id+'\')">Send OTP</button><input id="rider-otp-'+id+'" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="8-digit OTP" style="max-width:125px"><button class="btn" type="button" onclick="riderVerifyDeliveryOtp(\''+id+'\')">Verify & Deliver</button></div><small id="rider-otp-note-'+id+'">OTP valid for 10 minutes.</small>')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
       data.forEach(o=>{const sel=$('rider-status-'+o.id);if(sel)sel.value=o.status||'booked';});
     }
@@ -1079,7 +1065,7 @@
     }
     async function riderVerifyDeliveryOtp(id){
       const otp=$('rider-otp-'+id)?.value?.trim();const note=$('rider-otp-note-'+id);
-      if(!/^\d{6}$/.test(otp||'')){if(note)note.textContent='Please enter the 6-digit customer OTP.';return;}
+      if(!/^\d{8}$/.test(otp||'')){if(note)note.textContent='Please enter the complete 8-digit customer OTP.';return;}
       if(note)note.textContent='Verifying OTP...';
       const {data,error}=await supa.functions.invoke('delivery-otp',{body:{action:'verify',shipment_id:Number(id),otp}});
       if(error||data?.error){if(note)note.textContent='Verification failed: '+(data?.error||error.message);return;}
