@@ -796,12 +796,13 @@
       if (!title || !help || !loginButton || !signup || !alertBox) return;
       if (riderSignup) riderSignup.classList.toggle('portal-hidden', role !== 'rider');
       document.querySelectorAll('[data-role-choice]').forEach(b => b.classList.toggle('active', b.dataset.roleChoice === role));
-      title.textContent = role === 'customer' ? 'Customer Login' : role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : 'Admin Login';
-      help.textContent = role === 'customer' ? 'Sign in to see your parcels and live delivery location.' : role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : 'Sign in with your authorized ROUTNEXA administrator account.';
+      title.textContent = role === 'seller' ? 'Seller Login' : role === 'rider' ? 'Rider Login' : role === 'customer' ? 'Customer Login' : 'Admin Login';
+      help.textContent = role === 'seller' ? 'Sign in with your registered seller account.' : role === 'rider' ? 'Sign in with the rider account provided by ROUTNEXA admin.' : role === 'customer' ? 'Sign in to see your parcels and live delivery location.' : 'Sign in with your authorized ROUTNEXA administrator account.';
       loginButton.textContent = 'Login to ' + role.charAt(0).toUpperCase() + role.slice(1) + ' Portal →';
       signup.classList.toggle('portal-hidden', role !== 'seller');
       const customerSignup = $('customerSignupArea');
       if (customerSignup) customerSignup.classList.toggle('portal-hidden', role !== 'customer');
+      if (riderSignup) riderSignup.classList.toggle('portal-hidden', role !== 'rider');
       alertBox.innerHTML = '';
       window.selectedPortalRole = role;
     };
@@ -821,6 +822,7 @@
     function portalMsg(id, text, isError=false) { const el=$(id); if(el) el.innerHTML='<div class="portal-alert '+(isError?'error':'')+'">'+escapeHTML(text)+'</div>'; }
     function choosePortal(role) {
       portalRole=role;
+      window.selectedPortalRole=role;
       document.querySelectorAll('[data-role-choice]').forEach(b=>b.classList.toggle('active',b.dataset.roleChoice===role));
       $('portalAuthTitle').textContent=role==='seller'?'Seller Login':role==='rider'?'Rider Login':role==='admin'?'Admin Login':'Customer Login';
       $('portalAuthHelp').textContent=role==='seller'?'Sign in with your registered seller account.':role==='rider'?'Sign in with the rider account provided by ROUTNEXA admin.':role==='admin'?'Sign in with your authorized ROUTNEXA administrator account.':'Sign in to see your parcels and live delivery location.';
@@ -854,7 +856,7 @@
       // Read the currently selected portal at submit time, rather than relying only
       // on a potentially stale variable after a cached page or restored session.
       const activeChoice=document.querySelector('[data-role-choice].active');
-      const selectedRole=activeChoice?.dataset.roleChoice;
+      const selectedRole=activeChoice?.dataset.roleChoice || window.selectedPortalRole;
       if(selectedRole && ['customer','seller','rider','admin'].includes(selectedRole)) portalRole=selectedRole;
       $('portalLoginButton').disabled=true; portalMsg('portalAlert','Signing in to '+portalRole+' portal...');
       const {data,error}=await supa.auth.signInWithPassword({email:$('portalEmail').value.trim(),password:$('portalPassword').value});
@@ -985,9 +987,13 @@
     }
     async function riderShareLocation(){const note=$('riderGpsNote');note.textContent='Getting your current location...';try{if(!portalUser)throw new Error('Please login first.');const pos=await getCurrentPosition();await publishRiderPosition(pos);}catch(e){note.textContent='Location sharing failed: '+(e.message||e);}}
     function initCustomerMap(){
-      if(customerMap || !window.L)return;
-      customerMap=L.map('customerLiveMap').setView([22.9734,78.6569],5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerMap);
+      if(!window.L){$('customerMapNote').textContent='Map library did not load. Check internet and refresh the page.';return;}
+      if(!customerMap){
+        customerMap=L.map('customerLiveMap').setView([22.9734,78.6569],5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerMap);
+      }
+      // Leaflet must recalculate its size after the hidden dashboard becomes visible.
+      requestAnimationFrame(()=>{if(customerMap)customerMap.invalidateSize(true);});
     }
     function showCustomerMapPoint(lat,lon,awb,updatedAt){
       initCustomerMap();if(!customerMap)return;
@@ -1001,7 +1007,9 @@
     }
     async function trackCustomerAwb(awb){
       customerSelectedAwb=String(awb||'').trim();
-      if(!customerSelectedAwb)return;
+      if(!customerSelectedAwb){$('customerMapNote').textContent='Please choose a parcel to track.';return;}
+      $('customerMapNote').textContent='Loading live tracking for '+customerSelectedAwb+'...';
+      initCustomerMap();
       const {data,error}=await supa.rpc('routnexa_customer_track_location',{p_awb:customerSelectedAwb});
       if(error){$('customerMapNote').textContent='Tracking error: '+error.message;return;}
       const row=Array.isArray(data)?data[0]:data;
@@ -1030,6 +1038,14 @@
       if(customerMapTimer)clearInterval(customerMapTimer);
       customerMapTimer=setInterval(()=>{if(portalUser && portalRole==='customer' && customerSelectedAwb)trackCustomerAwb(customerSelectedAwb);},15000);
     }
+    $('customerOrdersList').addEventListener('click',function(event){
+      const button=event.target.closest('.customer-track-button');
+      if(!button)return;
+      event.preventDefault();
+      trackCustomerAwb(button.dataset.awb).catch(err=>{$('customerMapNote').textContent='Could not open tracking: '+(err.message||err);});
+      $('customerLiveMap').scrollIntoView({behavior:'smooth',block:'center'});
+      setTimeout(()=>{if(customerMap)customerMap.invalidateSize(true);},250);
+    });
     window.riderShareLocation=riderShareLocation;window.sellerCapturePickupLocation=sellerCapturePickupLocation;
     window.trackCustomerAwb=trackCustomerAwb;
     async function sellerCapturePickupLocation(){const note=$('sellerPickupGpsNote');note.textContent='Getting pickup GPS location...';try{const pos=await getCurrentPosition();$('sPickupLatitude').value=String(pos.coords.latitude);$('sPickupLongitude').value=String(pos.coords.longitude);note.textContent='Pickup GPS captured successfully. Accuracy: about '+Math.round(pos.coords.accuracy)+' metres.';}catch(e){note.textContent='Could not capture pickup GPS: '+(e.message||e);}}
