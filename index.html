@@ -1262,20 +1262,31 @@
 
     async function riderUploadShipmentProof(id,kind){
       const input=$(kind+'-proof-'+id),file=input?.files?.[0],note=$('proof-note-'+id);
-      if(!file){if(note)note.textContent='पहले '+kind+' photo लें या चुनें।';return;}
-      if(!file.type.startsWith('image/')){if(note)note.textContent='कृपया image file चुनें।';return;}
-      if(file.size>8*1024*1024){if(note)note.textContent='Photo 8 MB या उससे छोटी होनी चाहिए।';return;}
-      if(note)note.textContent='Photo upload हो रही है...';
+      if(!input){alert('Photo input नहीं मिला। Rider page refresh करके दोबारा कोशिश करें।');return;}
+      if(!file){if(note)note.textContent='पहले '+kind+' photo चुनें या कैमरे से खींचें।';alert('पहले '+kind+' photo चुनें। फिर Save '+(kind==='pickup'?'Pickup':'Delivery')+' Photo दबाएँ।');return;}
+      if(!file.type.startsWith('image/')){if(note)note.textContent='कृपया image file चुनें।';alert('कृपया JPG/PNG जैसी image file चुनें।');return;}
+      if(file.size>8*1024*1024){if(note)note.textContent='Photo 8 MB या उससे छोटी होनी चाहिए।';alert('Photo 8 MB या उससे छोटी होनी चाहिए।');return;}
+      const button=input.parentElement?.querySelector('button');
+      if(button){button.disabled=true;button.textContent='Uploading photo...';}
+      if(note)note.textContent='Photo upload हो रही है... कृपया इंतज़ार करें।';
       try{
+        if(!portalUser?.id)throw new Error('Rider login session नहीं मिली। Logout करके दोबारा login करें।');
         const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
         const path=portalUser.id+'/'+id+'/'+kind+'-'+Date.now()+'.'+ext;
         const {error:upErr}=await supa.storage.from('shipment-proof').upload(path,file,{upsert:false,contentType:file.type});
-        if(upErr)throw upErr;
+        if(upErr)throw new Error('Storage upload failed: '+upErr.message);
         const {error:saveErr}=await supa.rpc('routnexa_rider_save_shipment_proof',{p_shipment_id:Number(id),p_kind:kind,p_path:path});
-        if(saveErr)throw saveErr;
-        if(note)note.textContent=(kind==='pickup'?'Pickup':'Delivery')+' photo सेव हो गई।';
+        if(saveErr)throw new Error('Photo database save failed: '+saveErr.message);
+        if(note)note.textContent='✅ '+(kind==='pickup'?'Pickup':'Delivery')+' photo सेव हो गई। अब जरूरत के अनुसार अगला कदम करें।';
         input.value='';
-      }catch(e){if(note)note.textContent='Photo save नहीं हुई: '+(e.message||e)+'. पहले SQL setup चलाएँ।';}
+        alert('✅ '+(kind==='pickup'?'Pickup':'Delivery')+' photo सफलतापूर्वक सेव हो गई।');
+      }catch(e){
+        const msg=e?.message||String(e);
+        if(note)note.textContent='❌ Photo save नहीं हुई: '+msg;
+        alert('Photo save नहीं हुई:\n'+msg+'\n\nयह error status update से अलग है।');
+      }finally{
+        if(button){button.disabled=false;button.textContent='📤 Save '+(kind==='pickup'?'Pickup':'Delivery')+' Photo';}
+      }
     }
     async function adminViewShipmentProof(id,kind){
       const {data,error}=await supa.from('shipments').select('pickup_photo_path,delivery_photo_path').eq('id',Number(id)).single();
@@ -1293,6 +1304,9 @@
       if(!status)return;
       let result;
       if(status==='picked_up'){
+        const {data:proofRow,error:proofErr}=await supa.from('shipments').select('pickup_photo_path').eq('id',Number(id)).single();
+        if(proofErr){alert('Pickup photo status check failed: '+proofErr.message);return;}
+        if(!proofRow?.pickup_photo_path){alert('पहले इसी shipment की Pickup Photo चुनकर “Save Pickup Photo” दबाएँ। Photo सफलतापूर्वक सेव होने के बाद ही Picked Up करें।');return;}
         try{
           const pos=await getCurrentPosition();
           result=await supa.rpc('routnexa_rider_capture_pickup',{p_shipment_id:Number(id),p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});
